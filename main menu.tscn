@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://4wp52pwf722j"]
+[gd_scene load_steps=7 format=3 uid="uid://4wp52pwf722j"]
 
 [ext_resource type="Texture2D" uid="uid://y2vbvvyjab3u" path="res://eyestetix-studio-m0EzHtexapU-unsplash.jpg" id="1_7mewq"]
+[ext_resource type="Script" uid="uid://bt7vs5k75x5mg" path="res://main_menu.gd" id="1_f0j1r"]
 [ext_resource type="FontFile" uid="uid://dek8g2qlt6n02" path="res://Bonello-Regular.otf" id="2_bajiw"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bajiw"]
@@ -27,6 +28,7 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+script = ExtResource("1_f0j1r")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
@@ -46,7 +48,7 @@ offset_right = 206.0
 offset_bottom = 257.0
 grow_horizontal = 2
 
-[node name="Button" type="Button" parent="VBoxContainer"]
+[node name="start" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_fonts/font = SubResource("FontVariation_0tb1q")
@@ -55,7 +57,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
 text = "Start Game
 "
 
-[node name="Button3" type="Button" parent="VBoxContainer"]
+[node name="options" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_fonts/font = SubResource("FontVariation_0tb1q")
@@ -63,7 +65,7 @@ theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
 text = "Options"
 
-[node name="Button4" type="Button" parent="VBoxContainer"]
+[node name="exit" type="Button" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_fonts/font = SubResource("FontVariation_0tb1q")
@@ -91,3 +93,7 @@ theme_override_font_sizes/font_size = 120
 text = "Blackjack +"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[connection signal="pressed" from="VBoxContainer/start" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="VBoxContainer/options" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="VBoxContainer/exit" to="." method="_on_exit_pressed"]
