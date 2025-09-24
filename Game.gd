@@ -1,9 +1,13 @@
 # Game.gd (attach to Main Node)
 extends Node2D
 
-@onready var deck = $Deck
-@onready var player_hand = $PlayerHand
-@onready var dealer_hand = $DealerHand
+@onready var deck = $Deck if has_node("Deck") else null
+@onready var player_hand = $PlayerHand if has_node("PlayerHand") else null
+@onready var dealer_hand = $DealerHand if has_node("DealerHand") else null
+
+func _ready():
+	print("Game scene loaded with background only")
+
 
 func update_ui():
 	# Example: update UI labels (replace with your actual label paths)

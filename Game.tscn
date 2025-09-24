@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://jj0x8gxem5i4"]
+[gd_scene load_steps=3 format=3 uid="uid://jj0x8gxem5i4"]
 
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_wbfu4"]
+[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/bgG.jpg" id="2_xkndl"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_wbfu4")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(605, 331)
+texture = ExtResource("2_xkndl")
+flip_v = true
