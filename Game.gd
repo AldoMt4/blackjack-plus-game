@@ -40,7 +40,11 @@ func start_game():
 	stand_button.disabled = false
 	result_label.text = "Your turn - Hit or Stand?"
 	update_ui()
-
+# not using deck/class.gd, saving that for when we start
+# using actual cards, link pictures to cards, add methods
+#(isace()) and such
+#wanted quick text only protoype
+#Good for testing logic
 func create_deck():
 	var suits = ["♥", "♦", "♣", "♠"]
 	var values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]

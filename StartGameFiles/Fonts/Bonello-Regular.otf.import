@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dek8g2qlt6n02"
-path="res://.godot/imported/Bonello-Regular.otf-8cad736b8d4201fbd97b8ad5a358bc63.fontdata"
+path="res://.godot/imported/Bonello-Regular.otf-da1a975bb776b67fccf191857dbc465a.fontdata"
 
 [deps]
 
-source_file="res://Bonello-Regular.otf"
-dest_files=["res://.godot/imported/Bonello-Regular.otf-8cad736b8d4201fbd97b8ad5a358bc63.fontdata"]
+source_file="res://StartGameFiles/Fonts/Bonello-Regular.otf"
+dest_files=["res://.godot/imported/Bonello-Regular.otf-da1a975bb776b67fccf191857dbc465a.fontdata"]
 
 [params]
 
