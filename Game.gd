@@ -13,13 +13,13 @@ var dealer_total = 0
 @onready var result_label = $GameScene/ResultLabel
 @onready var hit_button = $GameScene/Hit
 @onready var stand_button = $GameScene/Stand
-@onready var menu_button = $GameScene/MenuButton
+@onready var menu_button = $GameScene/Menu
 
 func _ready():
 	# Connect buttons
 	hit_button.pressed.connect(_on_hit_button_pressed)
 	stand_button.pressed.connect(_on_stand_button_pressed)
-#	menu_button.pressed.connect(_on_menu_button_pressed)
+	menu_button.pressed.connect(_on_menu_button_pressed)
 	
 	start_game()
 
@@ -130,4 +130,4 @@ func game_over(message):
 	update_ui()
 
 func _on_menu_button_pressed():
-	get_tree().change_scene_to_file("res://main_menu.tscn")
+	get_tree().change_scene_to_file("res://MainMenu.tscn")

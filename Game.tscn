@@ -68,7 +68,7 @@ offset_right = 675.0
 offset_bottom = 601.0
 text = "Stand"
 
-[node name="Button3" type="Button" parent="GameScene"]
+[node name="Menu" type="Button" parent="GameScene"]
 layout_mode = 0
 offset_left = 1090.0
 offset_top = 6.0
