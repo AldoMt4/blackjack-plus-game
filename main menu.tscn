@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://4wp52pwf722j"]
 
 [ext_resource type="Texture2D" uid="uid://y2vbvvyjab3u" path="res://eyestetix-studio-m0EzHtexapU-unsplash.jpg" id="1_7mewq"]
-[ext_resource type="Script" uid="uid://bt7vs5k75x5mg" path="res://main_menu.gd" id="1_f0j1r"]
+[ext_resource type="Script" uid="uid://mtg0kgmex2cj" path="res://MainMenu.gd" id="1_f0j1r"]
 [ext_resource type="FontFile" uid="uid://dek8g2qlt6n02" path="res://Bonello-Regular.otf" id="2_bajiw"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bajiw"]

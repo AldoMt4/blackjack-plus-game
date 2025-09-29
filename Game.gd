@@ -1,53 +1,133 @@
-# Game.gd (attach to Main Node)
 extends Node2D
 
-@onready var deck = $Deck if has_node("Deck") else null
-@onready var player_hand = $PlayerHand if has_node("PlayerHand") else null
-@onready var dealer_hand = $DealerHand if has_node("DealerHand") else null
+# Game logic variables
+var deck = []
+var player_hand = []
+var dealer_hand = []
+var player_total = 0
+var dealer_total = 0
+
+# UI references
+@onready var player_label = $GameScene/HandTotal
+@onready var dealer_label = $GameScene/DealerTotal
+@onready var result_label = $GameScene/ResultLabel
+@onready var hit_button = $GameScene/Hit
+@onready var stand_button = $GameScene/Stand
+@onready var menu_button = $GameScene/MenuButton
 
 func _ready():
-	print("Game scene loaded with background only")
-
-
-func update_ui():
-	# Example: update UI labels (replace with your actual label paths)
-	$UI/PlayerTotalLabel.text = str(player_hand.total)
-	$UI/DealerTotalLabel.text = str(dealer_hand.total)
-
+	# Connect buttons
+	hit_button.pressed.connect(_on_hit_button_pressed)
+	stand_button.pressed.connect(_on_stand_button_pressed)
+#	menu_button.pressed.connect(_on_menu_button_pressed)
+	
+	start_game()
 
 func start_game():
-	deck.new_deck()
-	deck.shuffle_deck()
-	player_hand.cards.clear()
-	dealer_hand.cards.clear()
+	deck = create_deck()
+	player_hand.clear()
+	dealer_hand.clear()
+	player_total = 0
+	dealer_total = 0
 	
-	player_hand.add_card(deck.draw_card())
-	dealer_hand.add_card(deck.draw_card())
-	player_hand.add_card(deck.draw_card())
-	dealer_hand.add_card(deck.draw_card())
+	shuffle_deck()
+	player_hand.append(draw_card())
+	dealer_hand.append(draw_card())
+	player_hand.append(draw_card())
+	dealer_hand.append(draw_card())
 	
+	hit_button.disabled = false
+	stand_button.disabled = false
+	result_label.text = "Your turn - Hit or Stand?"
 	update_ui()
 
-func player_hit():
-	player_hand.add_card(deck.draw_card())
-	if player_hand.total > 21:
-		game_over("Dealer wins!")
-	update_ui()
+func create_deck():
+	var suits = ["♥", "♦", "♣", "♠"]
+	var values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+	var new_deck = []
+	for suit in suits:
+		for value in values:
+			new_deck.append({"suit": suit, "value": value})
+	return new_deck
 
-func player_stand():
-	while dealer_hand.total < 17:
-		dealer_hand.add_card(deck.draw_card())
+func shuffle_deck():
+	deck.shuffle()
+
+func draw_card():
+	if deck.is_empty():
+		return {"suit": "♠", "value": "A"}
+	return deck.pop_back()
+
+func calculate_hand_total(hand):
+	var total = 0
+	var aces = 0
+	for card in hand:
+		match card["value"]:
+			"2": total += 2
+			"3": total += 3
+			"4": total += 4
+			"5": total += 5
+			"6": total += 6
+			"7": total += 7
+			"8": total += 8
+			"9": total += 9
+			"10", "J", "Q", "K": total += 10
+			"A":
+				total += 11
+				aces += 1
+	while total > 21 and aces > 0:
+		total -= 10
+		aces -= 1
+	return total
+
+func update_ui():
+	player_total = calculate_hand_total(player_hand)
+	dealer_total = calculate_hand_total(dealer_hand)
+	
+	var player_text = "Player: "
+	for card in player_hand:
+		player_text += card["value"] + card["suit"] + " "
+	player_text += "(" + str(player_total) + ")"
+	player_label.text = player_text
+	
+	var dealer_text = "Dealer: "
+	if result_label.text.begins_with("Your turn"):
+		dealer_text += dealer_hand[0]["value"] + dealer_hand[0]["suit"] + " ??"
+	else:
+		for card in dealer_hand:
+			dealer_text += card["value"] + card["suit"] + " "
+		dealer_text += "(" + str(dealer_total) + ")"
+	dealer_label.text = dealer_text
+
+func _on_hit_button_pressed():
+	player_hand.append(draw_card())
+	update_ui()
+	if player_total > 21:
+		game_over("You bust! Dealer wins!")
+	elif player_total == 21:
+		_on_stand_button_pressed()
+
+func _on_stand_button_pressed():
+	hit_button.disabled = true
+	stand_button.disabled = true
+	while dealer_total < 17:
+		dealer_hand.append(draw_card())
+		update_ui()
 	determine_winner()
-	update_ui()
 
 func determine_winner():
-	if dealer_hand.total > 21 or player_hand.total > dealer_hand.total:
-		game_over("Player wins!")
-	elif player_hand.total < dealer_hand.total:
+	if dealer_total > 21:
+		game_over("Dealer busts! You win!")
+	elif player_total > dealer_total:
+		game_over("You win!")
+	elif player_total < dealer_total:
 		game_over("Dealer wins!")
 	else:
-		game_over("Tie!")
+		game_over("Push! It's a tie!")
 
-func game_over(result):
-	print(result)
-	# Show result in UI
+func game_over(message):
+	result_label.text = message
+	update_ui()
+
+func _on_menu_button_pressed():
+	get_tree().change_scene_to_file("res://main_menu.tscn")

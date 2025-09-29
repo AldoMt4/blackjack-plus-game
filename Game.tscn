@@ -1,12 +1,84 @@
-[gd_scene load_steps=3 format=3 uid="uid://jj0x8gxem5i4"]
+[gd_scene load_steps=5 format=3 uid="uid://jj0x8gxem5i4"]
 
-[ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_wbfu4"]
-[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/bgG.jpg" id="2_xkndl"]
+[ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
+[ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
+[ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
+[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/bgG.jpg" id="4_sb48q"]
 
 [node name="Game" type="Node2D"]
-script = ExtResource("1_wbfu4")
+script = ExtResource("1_u44n3")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(605, 331)
-texture = ExtResource("2_xkndl")
-flip_v = true
+[node name="Deck" type="Node2D" parent="."]
+script = ExtResource("2_sb48q")
+
+[node name="PlayerHand" type="Node2D" parent="."]
+script = ExtResource("3_t88pq")
+
+[node name="Dealer Hand" type="Node2D" parent="."]
+script = ExtResource("3_t88pq")
+
+[node name="GameScene" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -1.0
+offset_top = -4.0
+offset_right = 1156.0
+offset_bottom = 649.0
+
+[node name="BG" type="Sprite2D" parent="GameScene"]
+position = Vector2(573, 330)
+scale = Vector2(0.6472488, 0.6475)
+texture = ExtResource("4_sb48q")
+
+[node name="PlayerBalance" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 1026.0
+offset_top = 36.0
+offset_right = 1153.0
+offset_bottom = 59.0
+text = "PlayerBalance: $"
+
+[node name="HandTotal" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 535.0
+offset_top = 516.0
+offset_right = 575.0
+offset_bottom = 539.0
+
+[node name="DealerTotal" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 530.0
+offset_top = 361.0
+offset_right = 570.0
+offset_bottom = 384.0
+
+[node name="Hit" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 441.0
+offset_top = 573.0
+offset_right = 475.0
+offset_bottom = 604.0
+text = "HIT"
+
+[node name="Stand" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 622.0
+offset_top = 570.0
+offset_right = 675.0
+offset_bottom = 601.0
+text = "Stand"
+
+[node name="Button3" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 6.0
+offset_right = 1143.0
+offset_bottom = 37.0
+text = "Menu"
+
+[node name="ResultLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 531.0
+offset_top = 425.0
+offset_right = 571.0
+offset_bottom = 448.0
