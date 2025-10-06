@@ -15,6 +15,11 @@ run/main_scene="uid://4wp52pwf722j"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="uid://8jgtc7jvolph"
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
