@@ -69,6 +69,14 @@ offset_right = 1143.0
 offset_bottom = 37.0
 text = "Menu"
 
+[node name="Restart" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 5.0
+offset_right = 601.0
+offset_bottom = 68.0
+text = "restart"
+
 [node name="ResultLabel" type="Label" parent="GameScene"]
 layout_mode = 0
 offset_left = 531.0
@@ -92,22 +100,28 @@ offset_bottom = 283.0
 
 [node name="BetButtons" type="HBoxContainer" parent="GameScene"]
 layout_mode = 0
-offset_left = 445.0
-offset_top = 509.0
-offset_right = 633.0
-offset_bottom = 549.0
+offset_left = 140.0
+offset_top = 489.0
+offset_right = 393.0
+offset_bottom = 529.0
 
 [node name="Bet5" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+text = "Bet 5"
 
 [node name="Bet10" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+text = "Bet 10"
 
 [node name="Bet25" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+text = "Bet 25"
 
 [node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+text = "Clear Bet"
 
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")
+
+[connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]

@@ -14,6 +14,7 @@ var dealer_total = 0
 @onready var hit_button = $GameScene/Hit
 @onready var stand_button = $GameScene/Stand
 @onready var menu_button = $GameScene/Menu
+@onready var restart_button = $GameScene/Restart
 @onready var balance_label = $GameScene/BalanceLabel
 @onready var bet_label = $GameScene/BetLabel
 @onready var bet_buttons = $GameScene/BetButtons
@@ -29,6 +30,7 @@ func _ready():
 	hit_button.pressed.connect(_on_hit_button_pressed)
 	stand_button.pressed.connect(_on_stand_button_pressed)
 	menu_button.pressed.connect(_on_menu_button_pressed)
+	restart_button.pressed.connect(_on_restart_pressed)
 
 	# Connect betting system signals
 	betting.balance_changed.connect(_on_balance_changed)
@@ -167,6 +169,9 @@ func game_over(message):
 	result_label.text = message
 	update_ui()
 
+func _on_restart_pressed():
+	get_tree().change_scene_to_file("res://Game.tscn")
+	
 func _on_menu_button_pressed():
 	get_tree().change_scene_to_file("res://MainMenu.tscn")
 
