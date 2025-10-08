@@ -1,27 +1,56 @@
 extends Node2D
 
-# Game logic variables
+# --- Game logic variables ---
 var deck = []
 var player_hand = []
 var dealer_hand = []
 var player_total = 0
 var dealer_total = 0
 
-# UI references
+# --- References ---
 @onready var player_label = $GameScene/HandTotal
 @onready var dealer_label = $GameScene/DealerTotal
 @onready var result_label = $GameScene/ResultLabel
 @onready var hit_button = $GameScene/Hit
 @onready var stand_button = $GameScene/Stand
 @onready var menu_button = $GameScene/Menu
+@onready var balance_label = $GameScene/BalanceLabel
+@onready var bet_label = $GameScene/BetLabel
+@onready var bet_buttons = $GameScene/BetButtons
+@onready var bet5_button = $GameScene/BetButtons/Bet5
+@onready var bet10_button = $GameScene/BetButtons/Bet10
+@onready var bet25_button = $GameScene/BetButtons/Bet25
+@onready var clear_bet_button = $GameScene/BetButtons/ClearBet
+
+@onready var betting = $Betting  # Reference to BettingSystem.gd (child node)
 
 func _ready():
 	# Connect buttons
 	hit_button.pressed.connect(_on_hit_button_pressed)
 	stand_button.pressed.connect(_on_stand_button_pressed)
 	menu_button.pressed.connect(_on_menu_button_pressed)
+
+	# Connect betting system signals
+	betting.balance_changed.connect(_on_balance_changed)
+	betting.bet_placed.connect(_on_bet_placed)
+	betting.bet_cleared.connect(_on_bet_cleared)
+	
+	# Connect bet buttons
+	bet5_button.pressed.connect(func(): _place_bet(5))
+	bet10_button.pressed.connect(func(): _place_bet(10))
+	bet25_button.pressed.connect(func(): _place_bet(25))
+	clear_bet_button.pressed.connect(_clear_bet)
 	
 	start_game()
+func _place_bet(amount: int):
+	if betting.place_bet(amount):
+		update_ui()
+	else:
+		result_label.text = "Not enough balance!"
+
+func _clear_bet():
+	betting.clear_bet()
+	update_ui()
 
 func start_game():
 	deck = create_deck()
@@ -40,11 +69,7 @@ func start_game():
 	stand_button.disabled = false
 	result_label.text = "Your turn - Hit or Stand?"
 	update_ui()
-# not using deck/class.gd, saving that for when we start
-# using actual cards, link pictures to cards, add methods
-#(isace()) and such
-#wanted quick text only protoype
-#Good for testing logic
+
 func create_deck():
 	var suits = ["♥", "♦", "♣", "♠"]
 	var values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
@@ -85,6 +110,9 @@ func calculate_hand_total(hand):
 	return total
 
 func update_ui():
+	hit_button.disabled = betting.get_current_bet() == 0
+	stand_button.disabled = betting.get_current_bet() == 0
+
 	player_total = calculate_hand_total(player_hand)
 	dealer_total = calculate_hand_total(dealer_hand)
 	
@@ -102,6 +130,9 @@ func update_ui():
 			dealer_text += card["value"] + card["suit"] + " "
 		dealer_text += "(" + str(dealer_total) + ")"
 	dealer_label.text = dealer_text
+
+	balance_label.text = "Balance: $" + str(betting.get_balance())
+	bet_label.text = "Bet: $" + str(betting.get_current_bet())
 
 func _on_hit_button_pressed():
 	player_hand.append(draw_card())
@@ -121,12 +152,15 @@ func _on_stand_button_pressed():
 
 func determine_winner():
 	if dealer_total > 21:
+		betting.payout(1.5)
 		game_over("Dealer busts! You win!")
 	elif player_total > dealer_total:
+		betting.payout(1.5)
 		game_over("You win!")
 	elif player_total < dealer_total:
 		game_over("Dealer wins!")
 	else:
+		betting.payout(1.0)
 		game_over("Push! It's a tie!")
 
 func game_over(message):
@@ -135,3 +169,13 @@ func game_over(message):
 
 func _on_menu_button_pressed():
 	get_tree().change_scene_to_file("res://MainMenu.tscn")
+
+# --- Betting system signal handlers ---
+func _on_balance_changed(new_balance):
+	balance_label.text = "Balance: $" + str(new_balance)
+
+func _on_bet_placed(amount):
+	bet_label.text = "Bet: $" + str(betting.get_current_bet())
+
+func _on_bet_cleared():
+	bet_label.text = "Bet: $0"
