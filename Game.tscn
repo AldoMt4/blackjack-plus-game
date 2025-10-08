@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://jj0x8gxem5i4"]
+[gd_scene load_steps=6 format=3 uid="uid://jj0x8gxem5i4"]
 
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/bgG.jpg" id="4_sb48q"]
+[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/BG/bgG.jpg" id="4_sb48q"]
+[ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_u44n3")
@@ -26,17 +27,9 @@ offset_right = 1156.0
 offset_bottom = 649.0
 
 [node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(573, 330)
+position = Vector2(576, 328.00003)
 scale = Vector2(0.6472488, 0.6475)
 texture = ExtResource("4_sb48q")
-
-[node name="PlayerBalance" type="Label" parent="GameScene"]
-layout_mode = 0
-offset_left = 1026.0
-offset_top = 36.0
-offset_right = 1153.0
-offset_bottom = 59.0
-text = "PlayerBalance: $"
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -80,5 +73,41 @@ text = "Menu"
 layout_mode = 0
 offset_left = 531.0
 offset_top = 425.0
-offset_right = 571.0
-offset_bottom = 448.0
+offset_right = 589.0
+offset_bottom = 457.0
+
+[node name="BalanceLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 1025.0
+offset_top = 49.0
+offset_right = 1065.0
+offset_bottom = 72.0
+
+[node name="BetLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 521.0
+offset_top = 260.0
+offset_right = 573.0
+offset_bottom = 283.0
+
+[node name="BetButtons" type="HBoxContainer" parent="GameScene"]
+layout_mode = 0
+offset_left = 445.0
+offset_top = 509.0
+offset_right = 633.0
+offset_bottom = 549.0
+
+[node name="Bet5" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+
+[node name="Bet10" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+
+[node name="Bet25" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+
+[node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+
+[node name="Betting" type="Node" parent="."]
+script = ExtResource("5_t88pq")
