@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://cj7ehjenowe0o" path="res://StartGameFiles/BG/bgG.jpg" id="4_sb48q"]
+[ext_resource type="Texture2D" uid="uid://cqrgr617gdu1i" path="res://table1.png" id="4_t88pq"]
 [ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 
 [node name="Game" type="Node2D"]
@@ -27,9 +27,9 @@ offset_right = 1156.0
 offset_bottom = 649.0
 
 [node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(576, 328.00003)
-scale = Vector2(0.6472488, 0.6475)
-texture = ExtResource("4_sb48q")
+position = Vector2(607.55835, 359.32)
+scale = Vector2(0.9766693, 0.85499996)
+texture = ExtResource("4_t88pq")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
