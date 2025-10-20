@@ -6,6 +6,8 @@ var player_hand = []
 var dealer_hand = []
 var player_total = 0
 var dealer_total = 0
+var is_game_over = false
+var auto_restart_delay := 30.0
 
 # --- References ---
 @onready var player_label = $GameScene/HandTotal
@@ -22,8 +24,11 @@ var dealer_total = 0
 @onready var bet10_button = $GameScene/BetButtons/Bet10
 @onready var bet25_button = $GameScene/BetButtons/Bet25
 @onready var clear_bet_button = $GameScene/BetButtons/ClearBet
+@onready var set_bet_button = $GameScene/BetButtons/SetBet
+@onready var double_down_button = $GameScene/BetButtons/DoubleDown
+@onready var split_button = $GameScene/BetButtons/Split
 
-@onready var betting = $Betting  # Reference to BettingSystem.gd (child node)
+@onready var betting = $Betting
 
 func _ready():
 	# Connect buttons
@@ -42,17 +47,74 @@ func _ready():
 	bet10_button.pressed.connect(func(): _place_bet(10))
 	bet25_button.pressed.connect(func(): _place_bet(25))
 	clear_bet_button.pressed.connect(_clear_bet)
+	set_bet_button.pressed.connect(_on_set_bet_pressed)
+	double_down_button.pressed.connect(_on_double_down_pressed)
+	split_button.pressed.connect(_on_split_pressed)
 	
 	start_game()
+
+func _input(event):
+	# F11 to toggle fullscreen
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_F11:
+			toggle_fullscreen()
+
+func toggle_fullscreen():
+	var current_mode = DisplayServer.window_get_mode()
+	if current_mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		print("Switched to windowed mode")
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		print("Switched to fullscreen")
 func _place_bet(amount: int):
 	if betting.place_bet(amount):
+		# enable actions once a bet is placed
+		result_label.text = "Your turn - Hit or Stand?"
 		update_ui()
 	else:
 		result_label.text = "Not enough balance!"
 
 func _clear_bet():
+	# returns bet to balance
 	betting.clear_bet()
 	update_ui()
+
+func _on_set_bet_pressed():
+	# Set bet button - confirm the current bet and start the game
+	if betting.get_current_bet() > 0:
+		result_label.text = "Your turn - Hit or Stand?"
+		update_ui()
+	else:
+		result_label.text = "Place your bet first!"
+
+func _on_double_down_pressed():
+	# Double down - double the bet and take exactly one more card
+	if betting.get_current_bet() > 0 and player_hand.size() == 2:
+		if betting.place_bet(betting.get_current_bet()):  # Double the bet
+			player_hand.append(draw_card())
+			player_total = calculate_hand_total(player_hand)
+			update_ui()
+			# After double down, automatically stand
+			_on_stand_button_pressed()
+		else:
+			result_label.text = "Not enough balance to double down!"
+	else:
+		result_label.text = "Can only double down on first two cards!"
+
+func _on_split_pressed():
+	# Split - split pairs into two hands (simplified version)
+	if betting.get_current_bet() > 0 and player_hand.size() == 2:
+		if player_hand[0]["value"] == player_hand[1]["value"]:
+			if betting.place_bet(betting.get_current_bet()):  # Match the bet for second hand
+				result_label.text = "Split not fully implemented yet!"
+				update_ui()
+			else:
+				result_label.text = "Not enough balance to split!"
+		else:
+			result_label.text = "Can only split pairs!"
+	else:
+		result_label.text = "Can only split on first two cards!"
 
 func start_game():
 	deck = create_deck()
@@ -60,16 +122,22 @@ func start_game():
 	dealer_hand.clear()
 	player_total = 0
 	dealer_total = 0
+	is_game_over = false
 	
 	shuffle_deck()
+	hit_button.disabled = betting.get_current_bet() == 0
+	stand_button.disabled = betting.get_current_bet() == 0
+
 	player_hand.append(draw_card())
 	dealer_hand.append(draw_card())
 	player_hand.append(draw_card())
 	dealer_hand.append(draw_card())
 	
-	hit_button.disabled = false
-	stand_button.disabled = false
-	result_label.text = "Your turn - Hit or Stand?"
+	# If there's no bet, prompt to place bet and hide cards in UI
+	if betting.get_current_bet() == 0:
+		result_label.text = "Place your bet"
+	else:
+		result_label.text = "Your turn - Hit or Stand?"
 	update_ui()
 
 func create_deck():
@@ -112,34 +180,69 @@ func calculate_hand_total(hand):
 	return total
 
 func update_ui():
-	hit_button.disabled = betting.get_current_bet() == 0
-	stand_button.disabled = betting.get_current_bet() == 0
-
+	var bet = betting.get_current_bet()
+	
+	# Disable hit/stand if no bet placed
+	hit_button.disabled = bet == 0
+	stand_button.disabled = bet == 0
+	
+	# Update balance and bet labels
+	balance_label.text = "Balance: $" + str(betting.get_balance())
+	bet_label.text = "Bet: $" + str(bet)
+	
+	# Calculate totals
 	player_total = calculate_hand_total(player_hand)
 	dealer_total = calculate_hand_total(dealer_hand)
 	
+	# Card visibility logic
+	if bet == 0:
+		# No bet placed - hide all cards
+		player_label.text = "Player: ??"
+		dealer_label.text = "Dealer: ??"
+		return
+	
+	# Bet is placed - always show player cards
 	var player_text = "Player: "
 	for card in player_hand:
-		player_text += card["value"] + card["suit"] + " "
+		if typeof(card) == TYPE_DICTIONARY:
+			player_text += card["value"] + card["suit"] + " "
+		else:
+			player_text += str(card.rank) + str(card.suit) + " "
 	player_text += "(" + str(player_total) + ")"
 	player_label.text = player_text
 	
+	# Dealer card visibility
 	var dealer_text = "Dealer: "
-	if result_label.text.begins_with("Your turn"):
-		dealer_text += dealer_hand[0]["value"] + dealer_hand[0]["suit"] + " ??"
-	else:
+	
+	if is_game_over:
+		# Game over - show all dealer cards
 		for card in dealer_hand:
-			dealer_text += card["value"] + card["suit"] + " "
+			if typeof(card) == TYPE_DICTIONARY:
+				dealer_text += card["value"] + card["suit"] + " "
+			else:
+				dealer_text += str(card.rank) + str(card.suit) + " "
 		dealer_text += "(" + str(dealer_total) + ")"
+	else:
+		# Player's turn - show only dealer's first card
+		if dealer_hand.size() > 0:
+			var first_card = dealer_hand[0]
+			if typeof(first_card) == TYPE_DICTIONARY:
+				dealer_text += first_card["value"] + first_card["suit"] + " ??"
+			else:
+				dealer_text += str(first_card.rank) + str(first_card.suit) + " ??"
+	
 	dealer_label.text = dealer_text
 
-	balance_label.text = "Balance: $" + str(betting.get_balance())
-	bet_label.text = "Bet: $" + str(betting.get_current_bet())
-
 func _on_hit_button_pressed():
+	# draw and immediately update total
 	player_hand.append(draw_card())
+	player_total = calculate_hand_total(player_hand)
 	update_ui()
 	if player_total > 21:
+		# player busts -> lose bet
+		is_game_over = true
+		update_ui()
+		betting.forfeit_bet()
 		game_over("You bust! Dealer wins!")
 	elif player_total == 21:
 		_on_stand_button_pressed()
@@ -147,27 +250,55 @@ func _on_hit_button_pressed():
 func _on_stand_button_pressed():
 	hit_button.disabled = true
 	stand_button.disabled = true
+	# ensure dealer_total is current before dealer plays
+	dealer_total = calculate_hand_total(dealer_hand)
 	while dealer_total < 17:
 		dealer_hand.append(draw_card())
+		dealer_total = calculate_hand_total(dealer_hand)
 		update_ui()
+	# Reveal all cards before determining winner
+	is_game_over = true
+	update_ui()
 	determine_winner()
 
 func determine_winner():
+	# ensure totals are up to date
+	player_total = calculate_hand_total(player_hand)
+	dealer_total = calculate_hand_total(dealer_hand)
+
 	if dealer_total > 21:
+		# dealer busts -> player wins
 		betting.payout(1.5)
 		game_over("Dealer busts! You win!")
 	elif player_total > dealer_total:
 		betting.payout(1.5)
 		game_over("You win!")
 	elif player_total < dealer_total:
+		# player loses -> forfeit bet
 		game_over("Dealer wins!")
+		betting.forfeit_bet()
 	else:
+		# push: return player's bet
 		betting.payout(1.0)
 		game_over("Push! It's a tie!")
 
 func game_over(message):
+	# disable controls and show result
 	result_label.text = message
+	hit_button.disabled = true
+	stand_button.disabled = true
 	update_ui()
+
+# optional: automatically restart the round after auto_restart_delay seconds
+	if auto_restart_delay > 0:
+	 # await to avoid blocking everything for long time; this resumes this function after timeout
+		await get_tree().create_timer(auto_restart_delay).timeout
+		# If player still has balance, start a new round; otherwise go to menu or keep prompting
+		if betting.get_balance() > 0:
+			start_game()
+		else:
+			result_label.text = "Out of funds - go to menu"
+			# leave UI disabled
 
 func _on_restart_pressed():
 	get_tree().change_scene_to_file("res://Game.tscn")
