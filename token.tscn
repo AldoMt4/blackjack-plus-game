@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://bf4ohq2f34xsg"]
+
+[ext_resource type="Texture2D" path="res://StartGameFiles/BG/Gemini_Generated_Image_l854vll854vll854-3.png" id="1_bd72f"]
+
+[node name="Token" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(341, 468.00003)
+scale = Vector2(0.45241487, 0.4522563)
+texture = ExtResource("1_bd72f")

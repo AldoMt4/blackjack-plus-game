@@ -33,32 +33,32 @@ texture = ExtResource("4_sb48q")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 535.0
-offset_top = 516.0
-offset_right = 575.0
-offset_bottom = 539.0
+offset_left = 541.0
+offset_top = 456.0
+offset_right = 581.0
+offset_bottom = 479.0
 
 [node name="DealerTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 530.0
-offset_top = 361.0
-offset_right = 570.0
-offset_bottom = 384.0
+offset_left = 539.0
+offset_top = 326.0
+offset_right = 579.0
+offset_bottom = 349.0
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
 offset_left = 441.0
-offset_top = 573.0
+offset_top = 568.0
 offset_right = 475.0
-offset_bottom = 604.0
+offset_bottom = 599.0
 text = "HIT"
 
 [node name="Stand" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 622.0
-offset_top = 570.0
-offset_right = 675.0
-offset_bottom = 601.0
+offset_left = 702.0
+offset_top = 569.0
+offset_right = 755.0
+offset_bottom = 600.0
 text = "Stand"
 
 [node name="Menu" type="Button" parent="GameScene"]
@@ -71,18 +71,18 @@ text = "Menu"
 
 [node name="Restart" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 440.0
+offset_left = 477.0
 offset_top = 5.0
-offset_right = 601.0
+offset_right = 638.0
 offset_bottom = 68.0
 text = "restart"
 
 [node name="ResultLabel" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 531.0
-offset_top = 425.0
-offset_right = 589.0
-offset_bottom = 457.0
+offset_left = 49.0
+offset_top = 205.0
+offset_right = 107.0
+offset_bottom = 237.0
 
 [node name="BalanceLabel" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -93,17 +93,17 @@ offset_bottom = 72.0
 
 [node name="BetLabel" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 521.0
-offset_top = 260.0
-offset_right = 573.0
-offset_bottom = 283.0
+offset_left = 49.0
+offset_top = 229.0
+offset_right = 101.0
+offset_bottom = 252.0
 
 [node name="BetButtons" type="HBoxContainer" parent="GameScene"]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 489.0
-offset_right = 393.0
-offset_bottom = 529.0
+offset_left = 415.0
+offset_top = 520.0
+offset_right = 787.0
+offset_bottom = 560.0
 
 [node name="Bet5" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
@@ -117,9 +117,22 @@ text = "Bet 10"
 layout_mode = 2
 text = "Bet 25"
 
+[node name="DoubleDown" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "DD"
+
+[node name="Split" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Split
+"
+
 [node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
 text = "Clear Bet"
+
+[node name="SetBet" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Set"
 
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")
