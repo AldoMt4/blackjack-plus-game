@@ -1,7 +1,7 @@
 extends Node2D
-
-# --- Game logic variables ---
-var deck = []
+@onready var deck_node: Node2D = $Cards   # ← renamed
+#game logic variables
+var deck: Array = []  
 var player_hand = []
 var dealer_hand = []
 var player_total = 0
