@@ -8,6 +8,7 @@ var player_total = 0
 var dealer_total = 0
 var is_game_over = false
 var auto_restart_delay := 30.0
+var game_started = false  # Track if game has been started with Set Bet
 
 # --- References ---
 @onready var player_label = $GameScene/HandTotal
@@ -51,7 +52,7 @@ func _ready():
 	double_down_button.pressed.connect(_on_double_down_pressed)
 	split_button.pressed.connect(_on_split_pressed)
 	
-	start_game()
+	initialize_game()
 
 func _input(event):
 	# F11 to toggle fullscreen
@@ -67,10 +68,29 @@ func toggle_fullscreen():
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		print("Switched to fullscreen")
+
+func initialize_game():
+	# Initialize deck and game state
+	deck = create_deck()
+	shuffle_deck()
+	player_hand.clear()
+	dealer_hand.clear()
+	player_total = 0
+	dealer_total = 0
+	is_game_over = false
+	game_started = false
+	
+	# Disable all game buttons until bet is set
+	hit_button.disabled = true
+	stand_button.disabled = true
+	double_down_button.disabled = true
+	split_button.disabled = true
+	
+	result_label.text = "Place your bet and press Set Bet to start"
+	update_ui()
+
 func _place_bet(amount: int):
 	if betting.place_bet(amount):
-		# enable actions once a bet is placed
-		result_label.text = "Your turn - Hit or Stand?"
 		update_ui()
 	else:
 		result_label.text = "Not enough balance!"
@@ -78,20 +98,57 @@ func _place_bet(amount: int):
 func _clear_bet():
 	# returns bet to balance
 	betting.clear_bet()
+	game_started = false
+	hit_button.disabled = true
+	stand_button.disabled = true
+	double_down_button.disabled = true
+	split_button.disabled = true
+	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 
 func _on_set_bet_pressed():
 	# Set bet button - confirm the current bet and start the game
 	if betting.get_current_bet() > 0:
+		game_started = true
+		deal_initial_cards()
 		result_label.text = "Your turn - Hit or Stand?"
+		hit_button.disabled = false
+		stand_button.disabled = false
 		update_ui()
 	else:
 		result_label.text = "Place your bet first!"
 
+func deal_initial_cards():
+	# Deal initial cards only after Set Bet is pressed
+	player_hand.clear()
+	dealer_hand.clear()
+	
+	# Deal two cards to each
+	player_hand.append(draw_card())
+	dealer_hand.append(draw_card())
+	player_hand.append(draw_card())
+	dealer_hand.append(draw_card())
+	
+	# Enable double down and split if applicable
+	update_special_buttons()
+
+func update_special_buttons():
+	# Enable double down and split buttons based on current hand
+	if game_started and player_hand.size() == 2:
+		double_down_button.disabled = false
+		if player_hand[0]["value"] == player_hand[1]["value"]:
+			split_button.disabled = false
+		else:
+			split_button.disabled = true
+	else:
+		double_down_button.disabled = true
+		split_button.disabled = true
+
 func _on_double_down_pressed():
 	# Double down - double the bet and take exactly one more card
-	if betting.get_current_bet() > 0 and player_hand.size() == 2:
-		if betting.place_bet(betting.get_current_bet()):  # Double the bet
+	if betting.get_current_bet() > 0 and player_hand.size() == 2 and game_started:
+		var original_bet = betting.get_current_bet()
+		if betting.place_bet(original_bet):  # Double the bet by adding the same amount
 			player_hand.append(draw_card())
 			player_total = calculate_hand_total(player_hand)
 			update_ui()
@@ -104,9 +161,10 @@ func _on_double_down_pressed():
 
 func _on_split_pressed():
 	# Split - split pairs into two hands (simplified version)
-	if betting.get_current_bet() > 0 and player_hand.size() == 2:
+	if betting.get_current_bet() > 0 and player_hand.size() == 2 and game_started:
 		if player_hand[0]["value"] == player_hand[1]["value"]:
-			if betting.place_bet(betting.get_current_bet()):  # Match the bet for second hand
+			var original_bet = betting.get_current_bet()
+			if betting.place_bet(original_bet):  # Match the bet for second hand
 				result_label.text = "Split not fully implemented yet!"
 				update_ui()
 			else:
@@ -116,33 +174,9 @@ func _on_split_pressed():
 	else:
 		result_label.text = "Can only split on first two cards!"
 
-func start_game():
-	deck = create_deck()
-	player_hand.clear()
-	dealer_hand.clear()
-	player_total = 0
-	dealer_total = 0
-	is_game_over = false
-	
-	shuffle_deck()
-	hit_button.disabled = betting.get_current_bet() == 0
-	stand_button.disabled = betting.get_current_bet() == 0
-
-	player_hand.append(draw_card())
-	dealer_hand.append(draw_card())
-	player_hand.append(draw_card())
-	dealer_hand.append(draw_card())
-	
-	# If there's no bet, prompt to place bet and hide cards in UI
-	if betting.get_current_bet() == 0:
-		result_label.text = "Place your bet"
-	else:
-		result_label.text = "Your turn - Hit or Stand?"
-	update_ui()
-
 func create_deck():
-	var suits = ["♥", "♦", "♣", "♠"]
-	var values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+	var suits = ["♥",]
+	var values = ["2",]
 	var new_deck = []
 	for suit in suits:
 		for value in values:
@@ -154,7 +188,10 @@ func shuffle_deck():
 
 func draw_card():
 	if deck.is_empty():
-		return {"suit": "♠", "value": "A"}
+		# Reshuffle when deck is empty
+		deck = create_deck()
+		shuffle_deck()
+		print("Deck reshuffled!")
 	return deck.pop_back()
 
 func calculate_hand_total(hand):
@@ -182,10 +219,6 @@ func calculate_hand_total(hand):
 func update_ui():
 	var bet = betting.get_current_bet()
 	
-	# Disable hit/stand if no bet placed
-	hit_button.disabled = bet == 0
-	stand_button.disabled = bet == 0
-	
 	# Update balance and bet labels
 	balance_label.text = "Balance: $" + str(betting.get_balance())
 	bet_label.text = "Bet: $" + str(bet)
@@ -194,14 +227,15 @@ func update_ui():
 	player_total = calculate_hand_total(player_hand)
 	dealer_total = calculate_hand_total(dealer_hand)
 	
-	# Card visibility logic
-	if bet == 0:
-		# No bet placed - hide all cards
+	# Card visibility logic - only show cards after game is started
+	if not game_started or bet == 0:
+		# Game not started or no bet - hide all cards
 		player_label.text = "Player: ??"
 		dealer_label.text = "Dealer: ??"
 		return
 	
-	# Bet is placed - always show player cards
+	# Game started and bet placed - show cards based on game state
+	# Show player cards
 	var player_text = "Player: "
 	for card in player_hand:
 		if typeof(card) == TYPE_DICTIONARY:
@@ -233,29 +267,70 @@ func update_ui():
 	
 	dealer_label.text = dealer_text
 
+func show_final_cards():
+	# Force show all cards regardless of bet status - used during game over countdown
+	player_total = calculate_hand_total(player_hand)
+	dealer_total = calculate_hand_total(dealer_hand)
+	
+	# Show player cards
+	var player_text = "Player: "
+	for card in player_hand:
+		if typeof(card) == TYPE_DICTIONARY:
+			player_text += card["value"] + card["suit"] + " "
+		else:
+			player_text += str(card.rank) + str(card.suit) + " "
+	player_text += "(" + str(player_total) + ")"
+	player_label.text = player_text
+	
+	# Show all dealer cards
+	var dealer_text = "Dealer: "
+	for card in dealer_hand:
+		if typeof(card) == TYPE_DICTIONARY:
+			dealer_text += card["value"] + card["suit"] + " "
+		else:
+			dealer_text += str(card.rank) + str(card.suit) + " "
+	dealer_text += "(" + str(dealer_total) + ")"
+	dealer_label.text = dealer_text
+	
+	# Update balance and bet labels
+	balance_label.text = "Balance: $" + str(betting.get_balance())
+	bet_label.text = "Bet: $" + str(betting.get_current_bet())
+
 func _on_hit_button_pressed():
+	if not game_started:
+		return
+		
 	# draw and immediately update total
 	player_hand.append(draw_card())
 	player_total = calculate_hand_total(player_hand)
+	update_special_buttons()  # Disable double down and split after hitting
 	update_ui()
+	
 	if player_total > 21:
 		# player busts -> lose bet
+		betting.forfeit_bet()
 		is_game_over = true
 		update_ui()
-		betting.forfeit_bet()
 		game_over("You bust! Dealer wins!")
 	elif player_total == 21:
 		_on_stand_button_pressed()
 
 func _on_stand_button_pressed():
+	if not game_started:
+		return
+		
 	hit_button.disabled = true
 	stand_button.disabled = true
+	double_down_button.disabled = true
+	split_button.disabled = true
+	
 	# ensure dealer_total is current before dealer plays
 	dealer_total = calculate_hand_total(dealer_hand)
 	while dealer_total < 17:
 		dealer_hand.append(draw_card())
 		dealer_total = calculate_hand_total(dealer_hand)
 		update_ui()
+	
 	# Reveal all cards before determining winner
 	is_game_over = true
 	update_ui()
@@ -275,8 +350,8 @@ func determine_winner():
 		game_over("You win!")
 	elif player_total < dealer_total:
 		# player loses -> forfeit bet
-		game_over("Dealer wins!")
 		betting.forfeit_bet()
+		game_over("Dealer wins!")
 	else:
 		# push: return player's bet
 		betting.payout(1.0)
@@ -287,21 +362,51 @@ func game_over(message):
 	result_label.text = message
 	hit_button.disabled = true
 	stand_button.disabled = true
-	update_ui()
+	double_down_button.disabled = true
+	split_button.disabled = true
+	
+	# Show all cards at game end - force visibility
+	is_game_over = true
+	show_final_cards()
 
-# optional: automatically restart the round after auto_restart_delay seconds
+	# Show cards for 4 seconds with countdown
+	for i in range(4, 0, -1):
+		result_label.text = message + " - New round in " + str(i) + "..."
+		show_final_cards()  # Keep cards visible during countdown
+		await get_tree().create_timer(1.0).timeout
+	
+	# Discard all cards after showing them
+	discard_all_cards()
+	
+	# Wait before starting new round
 	if auto_restart_delay > 0:
-	 # await to avoid blocking everything for long time; this resumes this function after timeout
-		await get_tree().create_timer(auto_restart_delay).timeout
+		await get_tree().create_timer(auto_restart_delay - 4.0).timeout
+		
 		# If player still has balance, start a new round; otherwise go to menu or keep prompting
 		if betting.get_balance() > 0:
-			start_game()
+			start_new_round()
 		else:
 			result_label.text = "Out of funds - go to menu"
 			# leave UI disabled
 
+func discard_all_cards():
+	# Discard all cards from hands back to deck (or just clear them)
+	player_hand.clear()
+	dealer_hand.clear()
+	player_total = 0
+	dealer_total = 0
+	is_game_over = false
+	game_started = false
+	print("Cards discarded after round")
+
+func start_new_round():
+	# Start a fresh round
+	initialize_game()
+
 func _on_restart_pressed():
-	get_tree().change_scene_to_file("res://Game.tscn")
+	# Manual restart - discard cards and start new round
+	discard_all_cards()
+	start_new_round()
 	
 func _on_menu_button_pressed():
 	get_tree().change_scene_to_file("res://MainMenu.tscn")
