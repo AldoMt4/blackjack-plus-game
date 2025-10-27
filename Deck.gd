@@ -84,7 +84,29 @@ func spawn_frame(frame_index: int, pos: Vector2) -> Node2D:
 	anim.animation = "default"
 	anim.frame = frame_index
 	return card
+func suit_symbol_to_code(sym: String) -> String:
+	match sym:
+		"♥": return "H"
+		"♦": return "D"
+		"♣": return "C"
+		"♠": return "S"
+		_:   return sym  # already "H/D/C/S" or something else
 
+func frame_from_symbol_card(c: Dictionary) -> int:
+	var s_code := suit_symbol_to_code(String(c["suit"]))   # e.g. "♥" -> "H"
+	var r_code := String(c["value"])                       # e.g. "A","10","J"
+	var si := SUITS.find(s_code)
+	var ri := RANKS.find(r_code)
+	if si == -1 or ri == -1:
+		push_error("Bad card mapping: %s" % [c])
+		return 0
+	return si * 13 + ri
+
+func show_hand_from_game(hand: Array, start_pos: Vector2, spacing: float = 40.0) -> void:
+	for i in range(hand.size()):
+		var frame := frame_from_symbol_card(hand[i])
+		spawn_frame(frame, start_pos + Vector2(i * spacing, 0))
+		
 func clear_cards() -> void:
 	for c in get_children():
 		c.queue_free()

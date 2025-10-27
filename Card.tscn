@@ -1,7 +1,8 @@
-[gd_scene load_steps=56 format=3 uid="uid://bra4nwdqvmb1p"]
+[gd_scene load_steps=57 format=3 uid="uid://bra4nwdqvmb1p"]
 
 [ext_resource type="Script" uid="uid://driuvtts8ol5i" path="res://Card.gd" id="1_dd2wi"]
 [ext_resource type="Texture2D" uid="uid://btbxktfu07ky8" path="res://StartGameFiles/resources/CardsPnG/Playing Cards Pixelart Asset Pack/Playing_Cards.png" id="2_hael8"]
+[ext_resource type="Texture2D" uid="uid://dn46feel1b3uv" path="res://StartGameFiles/resources/CardsPnG/Playing Cards Pixelart Asset Pack/Sprites/Card Back 2.png" id="3_21rx5"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_21rx5"]
 atlas = ExtResource("2_hael8")
@@ -369,6 +370,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_e2xel")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_21rx5")
 }],
 "loop": true,
 "name": &"default",
@@ -381,3 +385,5 @@ script = ExtResource("1_dd2wi")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_yj841")
+frame = 19
+frame_progress = 0.06318924
