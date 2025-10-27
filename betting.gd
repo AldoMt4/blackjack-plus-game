@@ -25,6 +25,12 @@ func clear_bet() -> void:
 	bet_cleared.emit()
 	balance_changed.emit(player_balance)
 
+func forfeit_bet() -> void:
+	# Called when the player loses: clear the current bet without refund
+	current_bet = 0
+	bet_cleared.emit()
+	balance_changed.emit(player_balance)
+
 func payout(multiplier: float) -> void:
 	var winnings = int(current_bet * multiplier)
 	player_balance += winnings + current_bet  # Return bet + winnings
