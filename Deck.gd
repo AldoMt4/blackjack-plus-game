@@ -102,9 +102,13 @@ func frame_from_symbol_card(c: Dictionary) -> int:
 		return 0
 	return si * 13 + ri
 
-func show_hand_from_game(hand: Array, start_pos: Vector2, spacing: float = 40.0) -> void:
+func show_hand_from_game(hand: Array, start_pos: Vector2, spacing: float = 40.0, face_down_indices: Array = []) -> void:
 	for i in range(hand.size()):
-		var frame := frame_from_symbol_card(hand[i])
+		var frame: int
+		if i in face_down_indices:
+			frame = 52  # Card back (last frame in sprite sheet)
+		else:
+			frame = frame_from_symbol_card(hand[i])
 		spawn_frame(frame, start_pos + Vector2(i * spacing, 0))
 		
 func clear_cards() -> void:

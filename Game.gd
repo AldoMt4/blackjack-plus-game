@@ -159,7 +159,9 @@ func render_cards():
 	# tweak positions/spacings to taste
 	if deck_node.has_method("show_hand_from_game"):
 		deck_node.call("show_hand_from_game", player_hand, Vector2(260, 480), 60.0)  # player row
-		deck_node.call("show_hand_from_game", dealer_hand, Vector2(260, 240), 60.0)  # dealer row
+		# Hide dealer's second card (index 1) if game is not over
+		var face_down: Array = [] if is_game_over else [1]
+		deck_node.call("show_hand_from_game", dealer_hand, Vector2(260, 240), 60.0, face_down)  # dealer row
 
 func update_special_buttons():
 	if game_started and player_hand.size() == 2:
