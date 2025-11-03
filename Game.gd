@@ -271,7 +271,7 @@ func _on_split_pressed():
 # --- Logical (text) deck for labels/totals ---
 func create_deck():
 	var suits = ["♥",]
-	var values = ["K","A"]
+	var values = ["K","2"]
 	var new_deck = []
 	for suit in suits:
 		for value in values:
