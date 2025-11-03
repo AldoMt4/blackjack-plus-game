@@ -116,6 +116,12 @@ text = "Blackjack +"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[connection signal="pressed" from="VBoxContainer/start" to="." method="_on_start_pressed"]
+
+[connection signal="pressed" from="VBoxContainer/options" to="." method="_on_options_pressed"]
+
+[connection signal="pressed" from="VBoxContainer/exit" to="." method="_on_exit_pressed"]
+
 [node name="Options" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 5

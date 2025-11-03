@@ -1,0 +1,100 @@
+[gd_scene load_steps=7 format=3 uid="uid://bctwa7uu4v710"]
+
+[ext_resource type="Script" uid="uid://ii6jcqe6mat1" path="res://gamemodes.gd" id="1_sgbqn"]
+[ext_resource type="Texture2D" uid="uid://tuvrkrdo3817" path="res://StartGameFiles/BG/desktop-wallpaper-blackjack-casino-game.jpg" id="2_a1wk4"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qeflp"]
+texture = ExtResource("2_a1wk4")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_absj3"]
+bg_color = Color(0, 0, 0, 1)
+shadow_size = 12
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q634a"]
+bg_color = Color(0, 0, 0, 1)
+shadow_size = 12
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c5a8y"]
+bg_color = Color(0, 0, 0, 1)
+shadow_size = 12
+shadow_offset = Vector2(0, 2)
+
+[node name="Gamemodes" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sgbqn")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = -576.0
+offset_top = -324.0
+offset_right = 576.0
+offset_bottom = 324.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_qeflp")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -263.0
+offset_top = -150.0
+offset_right = 263.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 50
+
+[node name="Blackjack" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
+text = "Blackjack"
+
+[node name="Button2" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
+text = "Blackjack+"
+
+[node name="Button3" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
+text = "Quests"
+
+[node name="Exit" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -75.0
+offset_top = 200.0
+offset_right = 75.0
+offset_bottom = 265.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
+text = "Back
+"
+
+[connection signal="pressed" from="HBoxContainer/Blackjack" to="." method="_on_blackjack_pressed"]
+[connection signal="pressed" from="Exit" to="." method="_on_exit_pressed"]
