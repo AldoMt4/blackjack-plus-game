@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://cqrgr617gdu1i" path="res://table1.png" id="4_t88pq"]
-[ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
+[ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
+[ext_resource type="Script" path="res://betting.gd" id="5_t88pq"]
 [ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
 
 [node name="Game" type="Node2D"]
@@ -30,21 +30,21 @@ offset_bottom = 649.0
 [node name="BG" type="Sprite2D" parent="GameScene"]
 position = Vector2(607.55835, 359.32)
 scale = Vector2(0.9766693, 0.85499996)
-texture = ExtResource("4_t88pq")
+texture = ExtResource("4_r0x5m")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 541.0
-offset_top = 456.0
-offset_right = 581.0
-offset_bottom = 479.0
+offset_left = 575.0
+offset_top = 481.0
+offset_right = 615.0
+offset_bottom = 504.0
 
 [node name="DealerTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 539.0
-offset_top = 326.0
-offset_right = 579.0
-offset_bottom = 349.0
+offset_left = 577.0
+offset_top = 352.0
+offset_right = 617.0
+offset_bottom = 375.0
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
@@ -139,6 +139,7 @@ text = "Set"
 script = ExtResource("5_t88pq")
 
 [node name="Cards" parent="." instance=ExtResource("6_r0x5m")]
+position = Vector2(263, -90)
 script = ExtResource("2_sb48q")
 
 [connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]
