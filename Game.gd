@@ -24,6 +24,7 @@ extends Node2D
 @onready var set_bet_button = $GameScene/BetButtons/SetBet
 @onready var double_down_button = $GameScene/BetButtons/DoubleDown
 @onready var split_button = $GameScene/BetButtons/Split
+@onready var all_in_button = $GameScene/BetButtons/AllIn
 
 # GAME STATE
 var deck: Array = []
@@ -73,6 +74,7 @@ func _connect_signals():
 	set_bet_button.pressed.connect(_on_set_bet_pressed)
 	double_down_button.pressed.connect(_on_double_down_pressed)
 	split_button.pressed.connect(_on_split_pressed)
+	all_in_button.pressed.connect(_on_all_in_pressed)
 
 func _input(event):
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F11:
@@ -121,6 +123,27 @@ func _place_bet(amount: int):
 	else:
 		print("*** INSUFFICIENT FUNDS! ***")
 		result_label.text = "Not enough balance!"
+
+func _on_all_in_pressed():
+	var remaining_balance = betting.get_balance()
+	if remaining_balance > 0:
+		print("=== ALL IN! ===")
+		print("Betting entire balance: $", remaining_balance)
+		# Place the bet directly
+		if betting.place_bet(remaining_balance):
+			print("All-in bet placed successfully! New balance: $", betting.get_balance())
+			# Check balance for comeback quest
+			if QuestManager:
+				QuestManager.on_balance_check(betting.get_balance())
+			# Spawn chips broken down into maximum denominations
+			chip_manager.spawn_chips_for_amount(remaining_balance)
+			update_ui()
+		else:
+			print("*** INSUFFICIENT FUNDS! ***")
+			result_label.text = "Not enough balance!"
+	else:
+		print("*** NO BALANCE TO BET! ***")
+		result_label.text = "No balance available!"
 
 func _clear_bet():
 	betting.clear_bet()

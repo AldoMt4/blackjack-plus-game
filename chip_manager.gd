@@ -66,3 +66,19 @@ func set_positions(positions: Dictionary):
 
 func set_stack_height(height: float):
 	chip_stack_height = height
+
+# Spawn multiple chips to represent a total amount
+# Breaks down the amount into maximum denominations ($25, $10, $5)
+func spawn_chips_for_amount(total_amount: int):
+	if not chip_container or not chip_scene:
+		return
+	
+	var remaining = total_amount
+	var denominations = [25, 10, 5]  # Ordered from highest to lowest
+	
+	# Break down amount into chips (greedy algorithm)
+	for denom in denominations:
+		var count = remaining / denom
+		for i in range(count):
+			spawn_chip(denom)
+			remaining -= denom

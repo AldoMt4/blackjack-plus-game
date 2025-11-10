@@ -34,5 +34,7 @@ animations = [{
 [node name="Chip" type="Node2D"]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(6, -5)
+scale = Vector2(1.375, 1.3125)
 sprite_frames = SubResource("SpriteFrames_txy4l")
 animation = &"new_animation"

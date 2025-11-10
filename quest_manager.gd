@@ -278,4 +278,3 @@ func reset_all_quests():
 			dir.remove("game_stats.save")
 	
 	print("All quests have been reset to uncompleted state")
-

@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
-[ext_resource type="Script" path="res://betting.gd" id="5_t88pq"]
+[ext_resource type="Texture2D" uid="uid://5jk2heh40i87" path="res://StartGameFiles/BG/tablePerchance.png.png" id="4_r0x5m"]
+[ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 [ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
 
 [node name="Game" type="Node2D"]
@@ -28,8 +28,8 @@ offset_right = 1156.0
 offset_bottom = 649.0
 
 [node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(607.55835, 359.32)
-scale = Vector2(0.9766693, 0.85499996)
+position = Vector2(608.5, 328.49997)
+scale = Vector2(1.0072116, 0.90024036)
 texture = ExtResource("4_r0x5m")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
@@ -41,10 +41,10 @@ offset_bottom = 504.0
 
 [node name="DealerTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 577.0
-offset_top = 352.0
-offset_right = 617.0
-offset_bottom = 375.0
+offset_left = 550.0
+offset_top = 293.0
+offset_right = 590.0
+offset_bottom = 316.0
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
@@ -134,6 +134,10 @@ text = "Clear Bet"
 [node name="SetBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
 text = "Set"
+
+[node name="AllIn" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "All In"
 
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")

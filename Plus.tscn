@@ -1,10 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://bq8yagxem5i5"]
+[gd_scene load_steps=7 format=3 uid="uid://vibk5tk1mp30"]
 
-[ext_resource type="Script" path="res://Plus.gd" id="1_plus"]
+[ext_resource type="Script" uid="uid://d15ackfbk11bs" path="res://Plus.gd" id="1_plus"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
-[ext_resource type="Script" path="res://betting.gd" id="5_t88pq"]
+[ext_resource type="Texture2D" uid="uid://drwvpnd3eerri" path="res://StartGameFiles/resources/BjPlus1.png" id="4_06c3w"]
+[ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 [ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
 
 [node name="Plus" type="Node2D"]
@@ -28,9 +28,9 @@ offset_right = 1156.0
 offset_bottom = 649.0
 
 [node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(607.55835, 359.32)
-scale = Vector2(0.9766693, 0.85499996)
-texture = ExtResource("4_r0x5m")
+position = Vector2(584.4346, 357.57)
+scale = Vector2(0.77026755, 0.6922461)
+texture = ExtResource("4_06c3w")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -135,6 +135,10 @@ text = "Clear Bet"
 layout_mode = 2
 text = "Set"
 
+[node name="AllIn" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "All In"
+
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")
 
@@ -145,4 +149,3 @@ script = ExtResource("2_sb48q")
 [node name="ChipContainer" type="Node2D" parent="."]
 
 [connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]
-
