@@ -1,0 +1,146 @@
+[gd_scene load_steps=7 format=3 uid="uid://bq8yagxem5i5"]
+
+[ext_resource type="Script" path="res://Plus.gd" id="1_plus"]
+[ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
+[ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
+[ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
+[ext_resource type="Script" path="res://betting.gd" id="5_t88pq"]
+[ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
+
+[node name="Plus" type="Node2D"]
+script = ExtResource("1_plus")
+
+[node name="Deck" type="Node2D" parent="."]
+script = ExtResource("2_sb48q")
+
+[node name="PlayerHand" type="Node2D" parent="."]
+script = ExtResource("3_t88pq")
+
+[node name="Dealer Hand" type="Node2D" parent="."]
+script = ExtResource("3_t88pq")
+
+[node name="GameScene" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -1.0
+offset_top = -4.0
+offset_right = 1156.0
+offset_bottom = 649.0
+
+[node name="BG" type="Sprite2D" parent="GameScene"]
+position = Vector2(607.55835, 359.32)
+scale = Vector2(0.9766693, 0.85499996)
+texture = ExtResource("4_r0x5m")
+
+[node name="HandTotal" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 575.0
+offset_top = 481.0
+offset_right = 615.0
+offset_bottom = 504.0
+
+[node name="DealerTotal" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 577.0
+offset_top = 352.0
+offset_right = 617.0
+offset_bottom = 375.0
+
+[node name="Hit" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 441.0
+offset_top = 568.0
+offset_right = 475.0
+offset_bottom = 599.0
+text = "HIT"
+
+[node name="Stand" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 702.0
+offset_top = 569.0
+offset_right = 755.0
+offset_bottom = 600.0
+text = "Stand"
+
+[node name="Menu" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 6.0
+offset_right = 1143.0
+offset_bottom = 37.0
+text = "Menu"
+
+[node name="Restart" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 477.0
+offset_top = 5.0
+offset_right = 638.0
+offset_bottom = 68.0
+text = "restart"
+
+[node name="ResultLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 49.0
+offset_top = 205.0
+offset_right = 107.0
+offset_bottom = 237.0
+
+[node name="BalanceLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 1025.0
+offset_top = 49.0
+offset_right = 1065.0
+offset_bottom = 72.0
+
+[node name="BetLabel" type="Label" parent="GameScene"]
+layout_mode = 0
+offset_left = 49.0
+offset_top = 229.0
+offset_right = 101.0
+offset_bottom = 252.0
+
+[node name="BetButtons" type="HBoxContainer" parent="GameScene"]
+layout_mode = 0
+offset_left = 415.0
+offset_top = 520.0
+offset_right = 787.0
+offset_bottom = 560.0
+
+[node name="Bet5" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Bet 5"
+
+[node name="Bet10" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Bet 10"
+
+[node name="Bet25" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Bet 25"
+
+[node name="DoubleDown" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "DD"
+
+[node name="Split" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Split
+"
+
+[node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Clear Bet"
+
+[node name="SetBet" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+text = "Set"
+
+[node name="Betting" type="Node" parent="."]
+script = ExtResource("5_t88pq")
+
+[node name="Cards" parent="." instance=ExtResource("6_r0x5m")]
+position = Vector2(263, -90)
+script = ExtResource("2_sb48q")
+
+[connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]
+

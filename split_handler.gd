@@ -92,3 +92,4 @@ func get_total_bet() -> int:
 		total += bet
 	return total
 
+
