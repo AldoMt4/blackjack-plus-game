@@ -142,4 +142,6 @@ script = ExtResource("5_t88pq")
 position = Vector2(263, -90)
 script = ExtResource("2_sb48q")
 
+[node name="ChipContainer" type="Node2D" parent="."]
+
 [connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]

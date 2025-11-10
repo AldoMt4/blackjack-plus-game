@@ -2,12 +2,13 @@ extends Control
 
 # UI References
 @onready var quest_list: VBoxContainer = $QuestList/ScrollContainer/QuestListContainer
-@onready var quest_details: VBoxContainer = $QuestDetails
-@onready var quest_title_label: Label = $QuestDetails/TitleLabel
-@onready var quest_desc_label: Label = $QuestDetails/DescriptionLabel
-@onready var quest_reward_label: Label = $QuestDetails/RewardLabel
-@onready var quest_progress_label: Label = $QuestDetails/ProgressLabel
-@onready var start_quest_button: Button = $QuestDetails/StartButton
+@onready var quest_details: Panel = $QuestDetails
+@onready var quest_details_container: VBoxContainer = $QuestDetails/DetailsContainer
+@onready var quest_title_label: Label = $QuestDetails/DetailsContainer/TitleLabel
+@onready var quest_desc_label: Label = $QuestDetails/DetailsContainer/DescriptionLabel
+@onready var quest_reward_label: Label = $QuestDetails/DetailsContainer/RewardLabel
+@onready var quest_progress_label: Label = $QuestDetails/DetailsContainer/ProgressLabel
+@onready var start_quest_button: Button = $QuestDetails/DetailsContainer/StartButton
 @onready var back_button: Button = $BackButton
 
 # Quest management
@@ -45,8 +46,52 @@ func _update_quest_list():
 			quest_list.add_child(quest_item)
 
 func _create_quest_item(quest) -> Control:
+	# Create a button that contains the entire quest item
+	var quest_button = Button.new()
+	quest_button.custom_minimum_size = Vector2(0, 80)
+	quest_button.text = ""  # Hide default button text
+	quest_button.flat = true  # Make button flat (no default styling)
+	quest_button.pressed.connect(func(): _on_quest_selected(quest))
+	
+	# Add semi-transparent backdrop with hover effect
+	var normal_style = StyleBoxFlat.new()
+	normal_style.bg_color = Color(0, 0, 0, 0.6)
+	normal_style.corner_radius_top_left = 5
+	normal_style.corner_radius_top_right = 5
+	normal_style.corner_radius_bottom_right = 5
+	normal_style.corner_radius_bottom_left = 5
+	
+	var hover_style = StyleBoxFlat.new()
+	hover_style.bg_color = Color(0.2, 0.2, 0.2, 0.7)
+	hover_style.corner_radius_top_left = 5
+	hover_style.corner_radius_top_right = 5
+	hover_style.corner_radius_bottom_right = 5
+	hover_style.corner_radius_bottom_left = 5
+	
+	var pressed_style = StyleBoxFlat.new()
+	pressed_style.bg_color = Color(0.3, 0.3, 0.3, 0.8)
+	pressed_style.corner_radius_top_left = 5
+	pressed_style.corner_radius_top_right = 5
+	pressed_style.corner_radius_bottom_right = 5
+	pressed_style.corner_radius_bottom_left = 5
+	
+	quest_button.add_theme_stylebox_override("normal", normal_style)
+	quest_button.add_theme_stylebox_override("hover", hover_style)
+	quest_button.add_theme_stylebox_override("pressed", pressed_style)
+	
+	# Create container for quest content with padding
 	var container = HBoxContainer.new()
-	container.custom_minimum_size = Vector2(0, 60)
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.add_theme_constant_override("separation", 10)
+	# Add padding using MarginContainer
+	var margin_container = MarginContainer.new()
+	margin_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin_container.add_theme_constant_override("margin_left", 10)
+	margin_container.add_theme_constant_override("margin_right", 10)
+	margin_container.add_theme_constant_override("margin_top", 5)
+	margin_container.add_theme_constant_override("margin_bottom", 5)
+	margin_container.add_child(container)
+	quest_button.add_child(margin_container)
 	
 	# Quest info
 	var info_container = VBoxContainer.new()
@@ -91,13 +136,7 @@ func _create_quest_item(quest) -> Control:
 	status_label.add_theme_constant_override("outline_size", 4)
 	container.add_child(status_label)
 	
-	# Select button
-	var select_button = Button.new()
-	select_button.text = "Select"
-	select_button.pressed.connect(func(): _on_quest_selected(quest))
-	container.add_child(select_button)
-	
-	return container
+	return quest_button
 
 func _on_quest_selected(quest):
 	selected_quest = quest

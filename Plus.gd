@@ -4,6 +4,7 @@ extends Node2D
 # NODE REFERENCES
 @onready var deck_node: Node2D = $Cards   # Node with Deck.gd attached
 @onready var betting = $Betting
+@onready var chip_container: Node2D = $ChipContainer  # Container for bet chips
 
 # UI References
 @onready var player_label = $GameScene/HandTotal
@@ -37,8 +38,15 @@ var game_started := false
 # Split handler instance
 var split_handler = SplitHandler.new()
 
+# Chip management
+var chip_manager: ChipManager
+
 # INITIALIZATION
 func _ready():
+	# Initialize chip manager
+	var chip_scene = preload("res://Chip.tscn")
+	chip_manager = ChipManager.new(chip_container, chip_scene)
+	
 	_connect_signals()
 	initialize_game()
 	# Connect betting system to QuestManager
@@ -93,6 +101,7 @@ func initialize_game():
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
+	chip_manager.clear_chips()
 
 # DECK OPERATIONS
 func draw_card() -> Dictionary:
@@ -107,6 +116,7 @@ func _place_bet(amount: int):
 		# Check balance for comeback quest
 		if QuestManager:
 			QuestManager.on_balance_check(betting.get_balance())
+		chip_manager.spawn_chip(amount)
 		update_ui()
 	else:
 		print("*** INSUFFICIENT FUNDS! ***")
@@ -119,6 +129,7 @@ func _clear_bet():
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
+	chip_manager.clear_chips()
 
 func _on_set_bet_pressed():
 	if betting.get_current_bet() > 0:
@@ -182,6 +193,7 @@ func render_cards():
 func _clear_card_sprites():
 	if deck_node and deck_node.has_method("clear_cards"):
 		deck_node.call("clear_cards")
+
 
 # PLAYER ACTIONS
 func _on_hit_button_pressed():

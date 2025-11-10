@@ -252,3 +252,30 @@ func _load_game_stats():
 		total_blackjacks = config.get_value("stats", "total_blackjacks", 0)
 		min_balance_reached = config.get_value("stats", "min_balance_reached", false)
 
+# Reset all quests to uncompleted state
+func reset_all_quests():
+	for quest in all_quests:
+		quest.current_progress = 0
+		quest.completed = false
+	active_quest = null
+	
+	# Reset game stats
+	win_streak = 0
+	total_wins = 0
+	total_blackjacks = 0
+	min_balance_reached = false
+	
+	# Save the reset state
+	_save_quest_progress()
+	_save_game_stats()
+	
+	# Delete save files to ensure clean reset
+	var dir = DirAccess.open("user://")
+	if dir:
+		if dir.file_exists("quests.save"):
+			dir.remove("quests.save")
+		if dir.file_exists("game_stats.save"):
+			dir.remove("game_stats.save")
+	
+	print("All quests have been reset to uncompleted state")
+

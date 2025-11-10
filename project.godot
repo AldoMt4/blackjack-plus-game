@@ -15,6 +15,10 @@ run/main_scene="uid://4wp52pwf722j"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="uid://8jgtc7jvolph"
 
+[autoload]
+
+QuestManager="*res://quest_manager.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"
@@ -24,7 +28,3 @@ window/stretch/aspect="ignore"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-
-[autoload]
-
-QuestManager="*res://quest_manager.gd"
