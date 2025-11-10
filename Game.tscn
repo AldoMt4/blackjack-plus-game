@@ -109,6 +109,7 @@ offset_bottom = 560.0
 [node name="Bet5" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
 text = "Bet 5"
+flat = true
 
 [node name="Bet10" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2

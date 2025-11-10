@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://mtg0kgmex2cj" path="res://MainMenu.gd" id="1_h7a2f"]
 [ext_resource type="Texture2D" uid="uid://y2vbvvyjab3u" path="res://StartGameFiles/resources/eyestetix-studio-m0EzHtexapU-unsplash.jpg" id="2_qoqlk"]
 [ext_resource type="FontFile" uid="uid://dek8g2qlt6n02" path="res://StartGameFiles/Fonts/Bonello-Regular.otf" id="3_iwfq2"]
-[ext_resource type="Script" path="res://audio_control.gd" id="4_7r1g0"]
-[ext_resource type="Script" path="res://fullscreen.gd" id="5_cqjrg"]
-[ext_resource type="AudioStream" uid="uid://bnjqu5xbdyc33" path="res://05 Sm64ds Luigi's Casino.mp3" id="6_e2xy7"]
+[ext_resource type="Script" uid="uid://cta26frk6y6i6" path="res://audio_control.gd" id="4_7r1g0"]
+[ext_resource type="Script" uid="uid://dxinuxn4c0lih" path="res://fullscreen.gd" id="5_cqjrg"]
+[ext_resource type="AudioStream" uid="uid://bnjqu5xbdyc33" path="res://StartGameFiles/resources/05 Sm64ds Luigi's Casino.mp3" id="6_e2xy7"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bajiw"]
 texture = ExtResource("2_qoqlk")
@@ -116,12 +116,6 @@ text = "Blackjack +"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[connection signal="pressed" from="VBoxContainer/start" to="." method="_on_start_pressed"]
-
-[connection signal="pressed" from="VBoxContainer/options" to="." method="_on_options_pressed"]
-
-[connection signal="pressed" from="VBoxContainer/exit" to="." method="_on_exit_pressed"]
-
 [node name="Options" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 5
@@ -179,7 +173,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 script = ExtResource("4_7r1g0")
-audio_bus_name = "Music"
+audio_bus_name = "Master"
 
 [node name="Fullscreen" type="CheckButton" parent="Options/options stuff"]
 layout_mode = 2
