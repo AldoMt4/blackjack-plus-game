@@ -97,4 +97,5 @@ text = "Back
 "
 
 [connection signal="pressed" from="HBoxContainer/Blackjack" to="." method="_on_blackjack_pressed"]
+[connection signal="pressed" from="HBoxContainer/Button3" to="." method="_on_quests_pressed"]
 [connection signal="pressed" from="Exit" to="." method="_on_exit_pressed"]

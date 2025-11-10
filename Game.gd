@@ -41,6 +41,9 @@ var split_handler = SplitHandler.new()
 func _ready():
 	_connect_signals()
 	initialize_game()
+	# Connect betting system to QuestManager
+	if QuestManager:
+		QuestManager.betting_system = betting
 
 func _connect_signals():
 	# Game action buttons
@@ -101,6 +104,9 @@ func _place_bet(amount: int):
 	print("Betting: $", amount, " | Current balance: $", betting.get_balance())
 	if betting.place_bet(amount):
 		print("Bet placed successfully! New balance: $", betting.get_balance())
+		# Check balance for comeback quest
+		if QuestManager:
+			QuestManager.on_balance_check(betting.get_balance())
 		update_ui()
 	else:
 		print("*** INSUFFICIENT FUNDS! ***")
@@ -148,6 +154,12 @@ func deal_initial_cards():
 	dealer_total = BlackjackUtils.calculate_hand_total(dealer_hand)
 	print("Player total: ", player_total)
 	print("Dealer total: ", dealer_total, " (first card: ", dealer_card1["value"] + dealer_card1["suit"], ")")
+	
+	# Check for natural blackjack
+	if player_total == 21 and player_hand.size() == 2:
+		if QuestManager:
+			QuestManager.on_blackjack(player_hand)
+	
 	update_special_buttons()
 	render_cards()
 
@@ -393,13 +405,35 @@ func determine_winner():
 	print("Dealer: ", dealer_total)
 	
 	var result: Dictionary
+	var player_won = false
+	var bet_amount = betting.get_current_bet()
+	
 	if split_handler.is_split:
 		result = WinnerCalculator.determine_split_winner(split_handler, dealer_hand, betting)
+		# Check if any hand won for split - check message for "Won" or "busts"
+		var message = result["message"]
+		if "Won" in message or "busts" in message:
+			player_won = true
 	else:
 		result = WinnerCalculator.determine_normal_winner(player_hand, dealer_hand, betting)
 		player_total = result["player_total"]
+		var message = result["message"]
+		player_won = "You win" in message or "Dealer busts" in message
+		
+		# Check for perfect hand (21 with more than 2 cards)
+		if player_won and player_total == 21 and player_hand.size() > 2:
+			if QuestManager:
+				QuestManager.on_perfect_hand(player_hand, player_total)
 	
 	dealer_total = result["dealer_total"]
+	
+	# Update quest progress
+	if QuestManager:
+		if player_won:
+			QuestManager.on_game_won(player_hand, bet_amount, betting.get_balance())
+		else:
+			QuestManager.on_game_lost()
+	
 	game_over(result["message"])
 
 func game_over(message):

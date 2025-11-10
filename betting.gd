@@ -84,3 +84,9 @@ func reset_balance():
 	bet_cleared.emit()
 	save_balance()
 	print("Balance reset to: $", player_balance)
+
+func add_money(amount: int) -> void:
+	player_balance += amount
+	balance_changed.emit(player_balance)
+	save_balance()
+	print("Added $", amount, " to balance. New balance: $", player_balance)

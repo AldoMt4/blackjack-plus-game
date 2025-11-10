@@ -24,3 +24,7 @@ window/stretch/aspect="ignore"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[autoload]
+
+QuestManager="*res://quest_manager.gd"
