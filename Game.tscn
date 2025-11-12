@@ -1,11 +1,16 @@
-[gd_scene load_steps=7 format=3 uid="uid://jj0x8gxem5i4"]
+[gd_scene load_steps=10 format=3 uid="uid://jj0x8gxem5i4"]
 
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
 [ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
-[ext_resource type="Script" path="res://betting.gd" id="5_t88pq"]
+[ext_resource type="FontFile" uid="uid://bbke70ew5royd" path="res://StartGameFiles/Fonts/ByteBounce.ttf" id="5_3mrqo"]
+[ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="5_joorw"]
+[ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 [ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_joorw"]
+texture = ExtResource("4_r0x5m")
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_u44n3")
@@ -27,10 +32,20 @@ offset_top = -4.0
 offset_right = 1156.0
 offset_bottom = 649.0
 
-[node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(607.55835, 359.32)
-scale = Vector2(0.9766693, 0.85499996)
-texture = ExtResource("4_r0x5m")
+[node name="Panel" type="Panel" parent="GameScene"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -574.0
+offset_top = -324.0
+offset_right = 574.0
+offset_bottom = 324.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_joorw")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -48,26 +63,34 @@ offset_bottom = 375.0
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 441.0
-offset_top = 568.0
-offset_right = 475.0
-offset_bottom = 599.0
+offset_left = 4.0
+offset_top = 560.0
+offset_right = 183.0
+offset_bottom = 650.0
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 40
 text = "HIT"
 
 [node name="Stand" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 702.0
-offset_top = 569.0
-offset_right = 755.0
-offset_bottom = 600.0
-text = "Stand"
+offset_left = 964.0
+offset_top = 559.0
+offset_right = 1152.0
+offset_bottom = 651.0
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 40
+text = "STAND"
 
 [node name="Menu" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 1090.0
-offset_top = 6.0
-offset_right = 1143.0
-offset_bottom = 37.0
+offset_left = 1103.0
+offset_top = 7.0
+offset_right = 1156.0
+offset_bottom = 38.0
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 24
 text = "Menu"
 
 [node name="Restart" type="Button" parent="GameScene"]
@@ -76,7 +99,10 @@ offset_left = 477.0
 offset_top = 5.0
 offset_right = 638.0
 offset_bottom = 68.0
-text = "restart"
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 40
+text = "RESTART"
 
 [node name="ResultLabel" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -100,40 +126,81 @@ offset_right = 101.0
 offset_bottom = 252.0
 
 [node name="BetButtons" type="HBoxContainer" parent="GameScene"]
-layout_mode = 0
-offset_left = 415.0
-offset_top = 520.0
-offset_right = 787.0
-offset_bottom = 560.0
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.5
+offset_top = -82.0
+offset_right = 308.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
 
 [node name="Bet5" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Bet 5"
+expand_icon = true
 
 [node name="Bet10" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Bet 10"
 
 [node name="Bet25" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Bet 25"
+expand_icon = true
 
 [node name="DoubleDown" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "DD"
+expand_icon = true
 
 [node name="Split" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Split
 "
+expand_icon = true
 
 [node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Clear Bet"
+expand_icon = true
 
 [node name="SetBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_joorw")
+theme_override_fonts/font = ExtResource("5_3mrqo")
+theme_override_font_sizes/font_size = 30
 text = "Set"
+expand_icon = true
 
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")

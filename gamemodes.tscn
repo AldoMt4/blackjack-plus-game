@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://bctwa7uu4v710"]
+[gd_scene load_steps=8 format=3 uid="uid://bctwa7uu4v710"]
 
 [ext_resource type="Script" uid="uid://ii6jcqe6mat1" path="res://gamemodes.gd" id="1_sgbqn"]
 [ext_resource type="Texture2D" uid="uid://hfq3ohv5453c" path="res://ChatGPT Image Nov 10, 2025, 11_13_59 AM.png" id="2_sgbqn"]
+[ext_resource type="FontFile" uid="uid://bbke70ew5royd" path="res://StartGameFiles/Fonts/ByteBounce.ttf" id="3_a1wk4"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qeflp"]
 texture = ExtResource("2_sgbqn")
@@ -58,6 +59,8 @@ theme_override_constants/separation = 50
 [node name="Blackjack" type="Button" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_a1wk4")
+theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
@@ -66,6 +69,8 @@ text = "Blackjack"
 [node name="Button2" type="Button" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_a1wk4")
+theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
@@ -74,6 +79,8 @@ text = "Blackjack+"
 [node name="Button3" type="Button" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_a1wk4")
+theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
@@ -92,6 +99,9 @@ offset_right = 75.0
 offset_bottom = 265.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"FlatButton"
+theme_override_fonts/font = ExtResource("3_a1wk4")
+theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
 text = "Back
 "
