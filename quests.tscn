@@ -1,22 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://b4jbke0fw3ueu"]
+[gd_scene load_steps=6 format=3 uid="uid://b4jbke0fw3ueu"]
 
-[ext_resource type="Script" path="res://quests.gd" id="1_quests"]
+[ext_resource type="Script" uid="uid://cw2yms26h4l17" path="res://quests.gd" id="1_quests"]
 [ext_resource type="Texture2D" uid="uid://dxiy20pp5chwe" path="res://StartGameFiles/BG/quests.jpg" id="2_bg"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bg"]
 texture = ExtResource("2_bg")
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0, 0, 0, 1)
-shadow_size = 12
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quest_backdrop"]
-bg_color = Color(0, 0, 0, 0.6)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_details_backdrop"]
 bg_color = Color(0, 0, 0, 0.7)
@@ -24,6 +12,11 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+bg_color = Color(0, 0, 0, 1)
+shadow_size = 12
+shadow_offset = Vector2(0, 2)
 
 [node name="Quests" type="Control"]
 layout_mode = 3
@@ -84,7 +77,6 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
-vertical_scroll_mode = 1
 
 [node name="QuestListContainer" type="VBoxContainer" parent="QuestList/ScrollContainer"]
 layout_mode = 2

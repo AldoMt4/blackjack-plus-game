@@ -39,151 +39,226 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -579.0
-offset_top = -328.0
-offset_right = 579.0
-offset_bottom = 328.0
+offset_left = -577.5
+offset_top = -322.5
+offset_right = 574.5
+offset_bottom = 325.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_fdexd")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 575.0
-offset_top = 481.0
-offset_right = 615.0
-offset_bottom = 504.0
+offset_left = 539.0
+offset_top = 501.0
+offset_right = 596.0
+offset_bottom = 529.0
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
 
 [node name="DealerTotal" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 577.0
-offset_top = 352.0
-offset_right = 617.0
-offset_bottom = 375.0
+offset_left = 518.0
+offset_top = 234.0
+offset_right = 558.0
+offset_bottom = 262.0
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = -2.0
-offset_top = 530.0
-offset_right = 224.0
-offset_bottom = 652.0
+offset_left = 2.0
+offset_top = 556.0
+offset_right = 194.0
+offset_bottom = 653.0
 theme = ExtResource("5_p5q2b")
 theme_override_fonts/font = ExtResource("6_t8a0h")
-theme_override_font_sizes/font_size = 51
-text = "Hit"
+theme_override_font_sizes/font_size = 40
+text = "HIT"
 
 [node name="Stand" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 702.0
-offset_top = 569.0
-offset_right = 755.0
-offset_bottom = 600.0
-text = "Stand"
+offset_left = 955.0
+offset_top = 555.0
+offset_right = 1147.0
+offset_bottom = 652.0
+theme = ExtResource("5_p5q2b")
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
+text = "STAND"
 
 [node name="Menu" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 1090.0
-offset_top = 6.0
-offset_right = 1143.0
-offset_bottom = 37.0
-text = "Menu"
+offset_left = 1078.0
+offset_top = 5.0
+offset_right = 1151.0
+offset_bottom = 54.0
+theme = ExtResource("5_p5q2b")
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
+text = "MENU
+"
 
 [node name="Restart" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 477.0
-offset_top = 5.0
-offset_right = 638.0
-offset_bottom = 68.0
-text = "restart"
+offset_left = 2.0
+offset_top = 9.0
+offset_right = 163.0
+offset_bottom = 72.0
+theme = ExtResource("5_p5q2b")
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 34
+text = "RESTART"
 
 [node name="ResultLabel" type="Label" parent="GameScene"]
-layout_mode = 0
-offset_left = 49.0
-offset_top = 205.0
-offset_right = 107.0
-offset_bottom = 237.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.5
+offset_top = -55.5
+offset_right = 29.5
+offset_bottom = -23.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
 
 [node name="BalanceLabel" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 1025.0
-offset_top = 49.0
-offset_right = 1065.0
-offset_bottom = 72.0
+offset_left = 808.0
+offset_top = 19.0
+offset_right = 848.0
+offset_bottom = 47.0
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
 
 [node name="BetLabel" type="Label" parent="GameScene"]
 layout_mode = 0
-offset_left = 49.0
-offset_top = 229.0
-offset_right = 101.0
-offset_bottom = 252.0
+offset_left = 149.0
+offset_top = 425.0
+offset_right = 201.0
+offset_bottom = 453.0
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 40
 
 [node name="BetButtons" type="HBoxContainer" parent="GameScene"]
-layout_mode = 0
-offset_left = 415.0
-offset_top = 520.0
-offset_right = 787.0
-offset_bottom = 560.0
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -350.5
+offset_top = -82.0
+offset_right = 350.5
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("5_p5q2b")
+theme_override_constants/separation = 10
 
 [node name="Bet5" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Bet 5"
 
 [node name="Bet10" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Bet 10"
 
 [node name="Bet25" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Bet 25"
+
+[node name="AllIn" type="Button" parent="GameScene/BetButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
+text = "All In"
 
 [node name="DoubleDown" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "DD"
 
 [node name="Split" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Split
 "
 
 [node name="ClearBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Clear Bet"
 
 [node name="SetBet" type="Button" parent="GameScene/BetButtons"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 30
 text = "Set"
 
-[node name="AllIn" type="Button" parent="GameScene/BetButtons"]
-layout_mode = 2
-text = "All In"
-
 [node name="PowerupSidebar" type="Panel" parent="GameScene"]
+visible = false
 layout_mode = 0
 offset_left = 876.0
 offset_top = 9.0
 offset_right = 1120.0
 offset_bottom = 658.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="GameScene/PowerupSidebar"]
+[node name="powerup" type="VBoxContainer" parent="GameScene/PowerupSidebar"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = -10.0
+offset_left = 13.0
+offset_top = -8.0
+offset_right = -7.0
+offset_bottom = -28.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TitleLabel" type="Label" parent="GameScene/PowerupSidebar/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="GameScene/PowerupSidebar/powerup"]
 layout_mode = 2
 text = "POWERUPS"
 horizontal_alignment = 1
 
-[node name="PowerupList" type="VBoxContainer" parent="GameScene/PowerupSidebar/VBoxContainer"]
+[node name="PowerupList" type="VBoxContainer" parent="GameScene/PowerupSidebar/powerup"]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="backbutton" type="Button" parent="GameScene/PowerupSidebar/powerup"]
+layout_mode = 2
+text = "Back"
+
+[node name="Power Ups" type="Button" parent="GameScene"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 87.0
+offset_right = 153.0
+offset_bottom = 147.0
+theme = ExtResource("5_p5q2b")
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 34
+text = "POWER-UPS"
 
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")
@@ -195,3 +270,5 @@ script = ExtResource("2_sb48q")
 [node name="ChipContainer" type="Node2D" parent="."]
 
 [connection signal="pressed" from="GameScene/Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="GameScene/PowerupSidebar/powerup/backbutton" to="." method="_on_backbutton_pressed"]
+[connection signal="pressed" from="GameScene/Power Ups" to="." method="_on_power_ups_pressed"]

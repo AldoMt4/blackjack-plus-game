@@ -65,6 +65,8 @@ func _ready():
 	
 	# Populate powerup sidebar
 	_update_powerup_sidebar()
+	
+	PowerupSidebar.visible = false
 
 func _connect_signals():
 	# Game action buttons
@@ -811,3 +813,15 @@ func _is_powerup_active(powerup_id: String) -> bool:
 		return false
 	var powerup = powerup_manager.get_powerup_by_id(powerup_id)
 	return powerup != null and powerup.owned and powerup.active
+
+@onready var PowerupSidebar: Panel = $"GameScene/PowerupSidebar"
+@onready var Power_Ups: Button = $"GameScene/Power Ups"
+
+
+func _on_power_ups_pressed() -> void:
+	PowerupSidebar.visible = true
+	Power_Ups.visible = false
+
+func _on_backbutton_pressed() -> void:
+	PowerupSidebar.visible = false
+	Power_Ups.visible = true

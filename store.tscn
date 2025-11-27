@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://store_scene"]
+[gd_scene load_steps=3 format=3 uid="uid://bgotr5epnk27f"]
 
-[ext_resource type="Script" path="res://store.gd" id="1_store"]
+[ext_resource type="Script" uid="uid://5nnte154flwo" path="res://store.gd" id="1_store"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.1, 0.1, 0.15, 0.95)
@@ -68,5 +68,3 @@ size_flags_horizontal = 3
 [node name="CloseButton" type="Button" parent="Panel/VBoxContainer"]
 layout_mode = 2
 text = "Close"
-
-
