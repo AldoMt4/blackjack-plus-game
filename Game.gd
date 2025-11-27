@@ -100,6 +100,7 @@ func initialize_game():
 	split_handler.reset()
 	
 	_set_game_buttons_enabled(false)
+	_set_betting_buttons_enabled(true)
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
@@ -111,6 +112,8 @@ func draw_card() -> Dictionary:
 
 # BETTING
 func _place_bet(amount: int):
+	if game_started or is_game_over:
+		return
 	print("=== PLACING BET ===")
 	print("Betting: $", amount, " | Current balance: $", betting.get_balance())
 	if betting.place_bet(amount):
@@ -125,6 +128,8 @@ func _place_bet(amount: int):
 		result_label.text = "Not enough balance!"
 
 func _on_all_in_pressed():
+	if game_started or is_game_over:
+		return
 	var remaining_balance = betting.get_balance()
 	if remaining_balance > 0:
 		print("=== ALL IN! ===")
@@ -146,9 +151,12 @@ func _on_all_in_pressed():
 		result_label.text = "No balance available!"
 
 func _clear_bet():
+	if game_started or is_game_over:
+		return
 	betting.clear_bet()
 	game_started = false
 	_set_game_buttons_enabled(false)
+	_set_betting_buttons_enabled(true)
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
@@ -159,12 +167,13 @@ func _on_set_bet_pressed():
 		print("=== GAME STARTING ===")
 		print("Final bet: $", betting.get_current_bet(), " | Balance: $", betting.get_balance())
 		game_started = true
+		_set_betting_buttons_enabled(false)
 		deal_initial_cards()
-		result_label.text = "Your turn - Hit or Stand?"
-		hit_button.disabled = false
-		stand_button.disabled = false
-		update_ui()
-		render_cards()
+		if game_started:  # Check if blackjack didn't end the game
+			result_label.text = "Your turn - Hit or Stand?"
+			_set_game_buttons_enabled(true)  # This calls update_special_buttons() internally
+			update_ui()
+			render_cards()
 	else:
 		print("*** NO BET PLACED! ***")
 		result_label.text = "Place your bet first!"
@@ -193,8 +202,17 @@ func deal_initial_cards():
 	if player_total == 21 and player_hand.size() == 2:
 		if QuestManager:
 			QuestManager.on_blackjack(player_hand)
+		# Auto-stand and trigger dealer's turn
+		_set_game_buttons_enabled(false)
+		_set_betting_buttons_enabled(false)
+		result_label.text = "Blackjack! Dealer's turn..."
+		update_ui()
+		render_cards()
+		await get_tree().create_timer(1.0).timeout
+		_handle_normal_stand()
+		return
 	
-	update_special_buttons()
+	# Don't update special buttons here - they'll be updated after buttons are enabled
 	render_cards()
 
 # CARD RENDERING
@@ -295,9 +313,9 @@ func _handle_normal_stand():
 	
 	dealer_total = DealerAI.play_dealer_turn(
 		dealer_hand,
-		draw_card,
-		update_ui,
-		render_cards
+		Callable(self, "draw_card"),
+		Callable(self, "update_ui"),
+		Callable(self, "render_cards")
 	)
 	
 	is_game_over = true
@@ -336,24 +354,42 @@ func _on_double_down_pressed():
 
 func _on_split_pressed():
 	if betting.get_current_bet() > 0 and player_hand.size() == 2 and game_started and not split_handler.is_split:
-		if player_hand[0]["value"] == player_hand[1]["value"]:
+		# Check if cards have same blackjack value (not just same rank)
+		var card1_value = _get_card_blackjack_value(player_hand[0])
+		var card2_value = _get_card_blackjack_value(player_hand[1])
+		if card1_value == card2_value:
 			var original_bet = betting.get_current_bet()
 			if betting.place_bet(original_bet):
 				_initialize_split(original_bet)
 			else:
 				result_label.text = "Not enough balance to split!"
 		else:
-			result_label.text = "Can only split pairs!"
+			result_label.text = "Can only split cards with same value!"
 	else:
 		if split_handler.is_split:
 			result_label.text = "Already split!"
 		else:
 			result_label.text = "Can only split on first two cards!"
 
+# Get blackjack value of a single card
+func _get_card_blackjack_value(card: Dictionary) -> int:
+	match card["value"]:
+		"2": return 2
+		"3": return 3
+		"4": return 4
+		"5": return 5
+		"6": return 6
+		"7": return 7
+		"8": return 8
+		"9": return 9
+		"10", "J", "Q", "K": return 10
+		"A": return 11
+		_: return 0
+
 func _initialize_split(original_bet: int):
 	var card1 = player_hand[0]
 	var card2 = player_hand[1]
-	var cards_info = split_handler.initialize_split(card1, card2, original_bet, draw_card)
+	var cards_info = split_handler.initialize_split(card1, card2, original_bet, Callable(self, "draw_card"))
 	
 	print("=== PLAYER SPLITS ===")
 	print("Hand 1: ", card1["value"] + card1["suit"], " + ", cards_info["hand1_card"]["value"] + cards_info["hand1_card"]["suit"])
@@ -398,9 +434,9 @@ func _start_dealer_turn():
 	
 	dealer_total = DealerAI.play_dealer_turn(
 		dealer_hand,
-		draw_card,
-		update_ui,
-		render_cards
+		Callable(self, "draw_card"),
+		Callable(self, "update_ui"),
+		Callable(self, "render_cards")
 	)
 	
 	is_game_over = true
@@ -425,13 +461,29 @@ func show_final_cards():
 	player_total = BlackjackUtils.calculate_hand_total(player_hand)  # For compatibility
 
 func update_special_buttons():
+	if not split_button or not double_down_button:
+		return
 	UIManager.update_special_buttons(double_down_button, split_button, split_handler, game_started, player_hand)
 
 func _set_game_buttons_enabled(enabled: bool):
 	hit_button.disabled = not enabled
 	stand_button.disabled = not enabled
-	double_down_button.disabled = not enabled
-	split_button.disabled = not enabled
+	if not enabled:
+		double_down_button.disabled = true
+		split_button.disabled = true
+	else:
+		# When enabling, update special buttons based on current game state
+		update_special_buttons()
+
+func _set_betting_buttons_enabled(enabled: bool):
+	bet5_button.disabled = not enabled
+	bet10_button.disabled = not enabled
+	bet25_button.disabled = not enabled
+	set_bet_button.disabled = not enabled
+	all_in_button.disabled = not enabled
+	clear_bet_button.disabled = not enabled
+	# Note: split_button and double_down_button are game buttons, not betting buttons
+	# They are managed by _set_game_buttons_enabled() and update_special_buttons()
 
 # GAME FLOW & WINNER DETERMINATION
 func determine_winner():
@@ -500,6 +552,8 @@ func discard_all_cards():
 	is_game_over = false
 	game_started = false
 	split_handler.reset()
+	_set_game_buttons_enabled(false)
+	_set_betting_buttons_enabled(true)
 	_clear_card_sprites()
 	print("Cards discarded after round")
 

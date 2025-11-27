@@ -1,7 +1,3 @@
-[gd_scene load_steps=7 format=3 uid="uid://c4og3kpr5fbbv"]
-
-[ext_resource type="Script" path="res://gamemodes.gd" id="1_sgbqn"]
-[ext_resource type="Texture2D" uid="uid://tuvrkrdo3817" path="res://StartGameFiles/BG/desktop-wallpaper-blackjack-casino-game.jpg" id="2_a1wk4"]
 [gd_scene load_steps=8 format=3 uid="uid://bctwa7uu4v710"]
 
 [ext_resource type="Script" uid="uid://ii6jcqe6mat1" path="res://gamemodes.gd" id="1_sgbqn"]

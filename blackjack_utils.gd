@@ -21,7 +21,9 @@ static func shuffle_deck(deck: Array) -> void:
 # If deck is empty, creates and shuffles a new deck
 static func draw_card(deck: Array) -> Dictionary:
 	if deck.is_empty():
-		deck = create_deck()
+		deck.clear()
+		var new_deck = create_deck()
+		deck.append_array(new_deck)
 		shuffle_deck(deck)
 		print("Deck reshuffled!")
 	return deck.pop_back()

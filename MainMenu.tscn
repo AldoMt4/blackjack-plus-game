@@ -147,7 +147,7 @@ theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
 text = "Exit"
 
-[node name="options stuff" type="VBoxContainer" parent="Options"]
+[node name="optionsStuff" type="VBoxContainer" parent="Options"]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -159,7 +159,7 @@ offset_bottom = 179.0
 grow_horizontal = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="Options/options stuff"]
+[node name="Label" type="Label" parent="Options/optionsStuff"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_iwfq2")
 theme_override_font_sizes/font_size = 32
@@ -167,7 +167,7 @@ text = "Options
 Volume"
 horizontal_alignment = 1
 
-[node name="Audio Control" type="HSlider" parent="Options/options stuff"]
+[node name="Audio Control" type="HSlider" parent="Options/optionsStuff"]
 layout_mode = 2
 theme_override_styles/slider = SubResource("StyleBoxLine_qqwyt")
 theme_override_styles/grabber_area = SubResource("StyleBoxLine_iv0vr")
@@ -178,7 +178,7 @@ value = 1.0
 script = ExtResource("4_7r1g0")
 audio_bus_name = "Master"
 
-[node name="Fullscreen" type="CheckButton" parent="Options/options stuff"]
+[node name="Fullscreen" type="CheckButton" parent="Options/optionsStuff"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_iwfq2")
 theme_override_font_sizes/font_size = 25
@@ -196,5 +196,5 @@ parameters/looping = true
 [connection signal="pressed" from="Main buttons/options" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="Main buttons/exit" to="." method="_on_exit_pressed"]
 [connection signal="pressed" from="Options/Back" to="." method="_on_back_options_pressed"]
-[connection signal="value_changed" from="Options/options stuff/Audio Control" to="Options/options stuff/Audio Control" method="_on_value_changed"]
-[connection signal="toggled" from="Options/options stuff/Fullscreen" to="Options/options stuff/Fullscreen" method="_on_toggled"]
+[connection signal="value_changed" from="Options/optionsStuff/Audio Control" to="Options/optionsStuff/Audio Control" method="_on_value_changed"]
+[connection signal="toggled" from="Options/optionsStuff/Fullscreen" to="Options/optionsStuff/Fullscreen" method="_on_toggled"]

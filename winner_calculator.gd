@@ -89,12 +89,9 @@ static func determine_split_winner(split_handler: SplitHandler, dealer_hand: Arr
 	# Both bets were already deducted when split happened
 	# Now we add back winnings for each hand
 	var total_bet = split_handler.get_total_bet()
-	var current_balance = betting_system.get_balance()
 	# Add winnings (winnings already include the bet return for wins)
-	betting_system.player_balance = current_balance + total_winnings
-	betting_system.current_bet = 0
-	betting_system.balance_changed.emit(betting_system.player_balance)
-	betting_system.save_balance()
+	betting_system.add_money(total_winnings)
+	betting_system.forfeit_bet()
 	
 	var final_message = results[0] + " | " + results[1]
 	if total_winnings > total_bet:

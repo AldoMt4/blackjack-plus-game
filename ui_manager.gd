@@ -93,8 +93,26 @@ static func update_special_buttons(double_down_button: Button, split_button: But
 		split_button.disabled = true
 	elif game_started and player_hand.size() == 2:
 		double_down_button.disabled = false
-		split_button.disabled = player_hand[0]["value"] != player_hand[1]["value"]
+		# Allow split if cards have same blackjack value (not just same rank)
+		var card1_value = _get_card_blackjack_value(player_hand[0])
+		var card2_value = _get_card_blackjack_value(player_hand[1])
+		split_button.disabled = card1_value != card2_value
 	else:
 		double_down_button.disabled = true
 		split_button.disabled = true
+
+# Get blackjack value of a single card
+static func _get_card_blackjack_value(card: Dictionary) -> int:
+	match card["value"]:
+		"2": return 2
+		"3": return 3
+		"4": return 4
+		"5": return 5
+		"6": return 6
+		"7": return 7
+		"8": return 8
+		"9": return 9
+		"10", "J", "Q", "K": return 10
+		"A": return 11  # Ace is always 11 for split purposes (can't split Aces anyway in standard rules)
+		_: return 0
 

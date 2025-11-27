@@ -90,3 +90,12 @@ func add_money(amount: int) -> void:
 	balance_changed.emit(player_balance)
 	save_balance()
 	print("Added $", amount, " to balance. New balance: $", player_balance)
+
+func deduct_money(amount: int) -> bool:
+	if player_balance >= amount:
+		player_balance -= amount
+		balance_changed.emit(player_balance)
+		save_balance()
+		print("Deducted $", amount, " from balance. New balance: $", player_balance)
+		return true
+	return false

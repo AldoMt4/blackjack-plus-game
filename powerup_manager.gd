@@ -77,16 +77,20 @@ func purchase_powerup(powerup_id: String, betting_system: Node) -> bool:
 	if betting_system and betting_system.has_method("get_balance"):
 		var balance = betting_system.get_balance()
 		if balance >= powerup.price:
-			# Deduct the price directly from balance
-			if betting_system.has_method("save_balance"):
-				betting_system.player_balance -= powerup.price
-				betting_system.balance_changed.emit(betting_system.player_balance)
-				betting_system.save_balance()
-			
-			powerup.owned = true
-			_save_powerups()
-			print("Purchased powerup: ", powerup.name, " for $", powerup.price)
-			return true
+			# Deduct the price using proper method
+			if betting_system.has_method("deduct_money"):
+				if betting_system.deduct_money(powerup.price):
+					powerup.owned = true
+					_save_powerups()
+					print("Purchased powerup: ", powerup.name, " for $", powerup.price)
+					return true
+			else:
+				# Fallback: use add_money with negative amount
+				betting_system.add_money(-powerup.price)
+				powerup.owned = true
+				_save_powerups()
+				print("Purchased powerup: ", powerup.name, " for $", powerup.price)
+				return true
 		else:
 			print("Insufficient funds to purchase: ", powerup.name)
 			return false
