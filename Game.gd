@@ -4,6 +4,7 @@ extends Node2D
 # NODE REFERENCES
 @onready var deck_node: Node2D = $Cards   # Node with Deck.gd attached
 @onready var betting = $Betting
+@onready var chip_container: Node2D = $ChipContainer  # Container for bet chips
 
 # UI References
 @onready var player_label = $GameScene/HandTotal
@@ -23,6 +24,7 @@ extends Node2D
 @onready var set_bet_button = $GameScene/BetButtons/SetBet
 @onready var double_down_button = $GameScene/BetButtons/DoubleDown
 @onready var split_button = $GameScene/BetButtons/Split
+@onready var all_in_button = $GameScene/BetButtons/AllIn
 
 # GAME STATE
 var deck: Array = []
@@ -37,10 +39,20 @@ var game_started := false
 # Split handler instance
 var split_handler = SplitHandler.new()
 
+# Chip management
+var chip_manager: ChipManager
+
 # INITIALIZATION
 func _ready():
+	# Initialize chip manager
+	var chip_scene = preload("res://Chip.tscn")
+	chip_manager = ChipManager.new(chip_container, chip_scene)
+	
 	_connect_signals()
 	initialize_game()
+	# Connect betting system to QuestManager
+	if QuestManager:
+		QuestManager.betting_system = betting
 
 func _connect_signals():
 	# Game action buttons
@@ -62,6 +74,7 @@ func _connect_signals():
 	set_bet_button.pressed.connect(_on_set_bet_pressed)
 	double_down_button.pressed.connect(_on_double_down_pressed)
 	split_button.pressed.connect(_on_split_pressed)
+	all_in_button.pressed.connect(_on_all_in_pressed)
 
 func _input(event):
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F11:
@@ -90,6 +103,7 @@ func initialize_game():
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
+	chip_manager.clear_chips()
 
 # DECK OPERATIONS
 func draw_card() -> Dictionary:
@@ -101,10 +115,35 @@ func _place_bet(amount: int):
 	print("Betting: $", amount, " | Current balance: $", betting.get_balance())
 	if betting.place_bet(amount):
 		print("Bet placed successfully! New balance: $", betting.get_balance())
+		# Check balance for comeback quest
+		if QuestManager:
+			QuestManager.on_balance_check(betting.get_balance())
+		chip_manager.spawn_chip(amount)
 		update_ui()
 	else:
 		print("*** INSUFFICIENT FUNDS! ***")
 		result_label.text = "Not enough balance!"
+
+func _on_all_in_pressed():
+	var remaining_balance = betting.get_balance()
+	if remaining_balance > 0:
+		print("=== ALL IN! ===")
+		print("Betting entire balance: $", remaining_balance)
+		# Place the bet directly
+		if betting.place_bet(remaining_balance):
+			print("All-in bet placed successfully! New balance: $", betting.get_balance())
+			# Check balance for comeback quest
+			if QuestManager:
+				QuestManager.on_balance_check(betting.get_balance())
+			# Spawn chips broken down into maximum denominations
+			chip_manager.spawn_chips_for_amount(remaining_balance)
+			update_ui()
+		else:
+			print("*** INSUFFICIENT FUNDS! ***")
+			result_label.text = "Not enough balance!"
+	else:
+		print("*** NO BALANCE TO BET! ***")
+		result_label.text = "No balance available!"
 
 func _clear_bet():
 	betting.clear_bet()
@@ -113,6 +152,7 @@ func _clear_bet():
 	result_label.text = "Place your bet and press Set Bet to start"
 	update_ui()
 	_clear_card_sprites()
+	chip_manager.clear_chips()
 
 func _on_set_bet_pressed():
 	if betting.get_current_bet() > 0:
@@ -148,6 +188,12 @@ func deal_initial_cards():
 	dealer_total = BlackjackUtils.calculate_hand_total(dealer_hand)
 	print("Player total: ", player_total)
 	print("Dealer total: ", dealer_total, " (first card: ", dealer_card1["value"] + dealer_card1["suit"], ")")
+	
+	# Check for natural blackjack
+	if player_total == 21 and player_hand.size() == 2:
+		if QuestManager:
+			QuestManager.on_blackjack(player_hand)
+	
 	update_special_buttons()
 	render_cards()
 
@@ -170,6 +216,7 @@ func render_cards():
 func _clear_card_sprites():
 	if deck_node and deck_node.has_method("clear_cards"):
 		deck_node.call("clear_cards")
+
 
 # PLAYER ACTIONS
 func _on_hit_button_pressed():
@@ -393,13 +440,35 @@ func determine_winner():
 	print("Dealer: ", dealer_total)
 	
 	var result: Dictionary
+	var player_won = false
+	var bet_amount = betting.get_current_bet()
+	
 	if split_handler.is_split:
 		result = WinnerCalculator.determine_split_winner(split_handler, dealer_hand, betting)
+		# Check if any hand won for split - check message for "Won" or "busts"
+		var message = result["message"]
+		if "Won" in message or "busts" in message:
+			player_won = true
 	else:
 		result = WinnerCalculator.determine_normal_winner(player_hand, dealer_hand, betting)
 		player_total = result["player_total"]
+		var message = result["message"]
+		player_won = "You win" in message or "Dealer busts" in message
+		
+		# Check for perfect hand (21 with more than 2 cards)
+		if player_won and player_total == 21 and player_hand.size() > 2:
+			if QuestManager:
+				QuestManager.on_perfect_hand(player_hand, player_total)
 	
 	dealer_total = result["dealer_total"]
+	
+	# Update quest progress
+	if QuestManager:
+		if player_won:
+			QuestManager.on_game_won(player_hand, bet_amount, betting.get_balance())
+		else:
+			QuestManager.on_game_lost()
+	
 	game_over(result["message"])
 
 func game_over(message):
