@@ -1,7 +1,8 @@
-[gd_scene load_steps=13 format=3 uid="uid://4wp52pwf722j"]
+[gd_scene load_steps=14 format=3 uid="uid://4wp52pwf722j"]
 
 [ext_resource type="Script" uid="uid://mtg0kgmex2cj" path="res://MainMenu.gd" id="1_h7a2f"]
 [ext_resource type="Texture2D" uid="uid://y2vbvvyjab3u" path="res://StartGameFiles/resources/eyestetix-studio-m0EzHtexapU-unsplash.jpg" id="2_qoqlk"]
+[ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="3_cqjrg"]
 [ext_resource type="FontFile" uid="uid://dek8g2qlt6n02" path="res://StartGameFiles/Fonts/Bonello-Regular.otf" id="3_iwfq2"]
 [ext_resource type="Script" uid="uid://cta26frk6y6i6" path="res://audio_control.gd" id="4_7r1g0"]
 [ext_resource type="Script" uid="uid://dxinuxn4c0lih" path="res://fullscreen.gd" id="5_cqjrg"]
@@ -60,7 +61,6 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_bajiw")
 
 [node name="Main buttons" type="VBoxContainer" parent="."]
-visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -73,6 +73,7 @@ grow_horizontal = 2
 [node name="start" type="Button" parent="Main buttons"]
 layout_mode = 2
 size_flags_vertical = 3
+theme = ExtResource("3_cqjrg")
 theme_override_fonts/font = SubResource("FontVariation_0tb1q")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
@@ -117,6 +118,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Options" type="Panel" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -146,6 +148,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
 text = "Exit"
 
 [node name="options stuff" type="VBoxContainer" parent="Options"]
+visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5

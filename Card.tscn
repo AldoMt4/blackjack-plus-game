@@ -386,4 +386,4 @@ script = ExtResource("1_dd2wi")
 scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_yj841")
 frame = 19
-frame_progress = 0.06318924
+frame_progress = 0.0631892
