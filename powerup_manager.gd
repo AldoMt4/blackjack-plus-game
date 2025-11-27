@@ -156,4 +156,3 @@ func _load_powerups():
 				powerup.active = config.get_value("powerups", powerup.id + "_active", false)
 				if powerup.active:
 					active_powerups.append(powerup)
-

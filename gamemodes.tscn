@@ -7,7 +7,7 @@
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qeflp"]
 texture = ExtResource("2_sgbqn")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c5a8y"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_absj3"]
 bg_color = Color(0, 0, 0, 1)
 shadow_size = 12
 shadow_offset = Vector2(0, 2)
@@ -17,7 +17,7 @@ bg_color = Color(0, 0, 0, 1)
 shadow_size = 12
 shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_absj3"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c5a8y"]
 bg_color = Color(0, 0, 0, 1)
 shadow_size = 12
 shadow_offset = Vector2(0, 2)
@@ -64,8 +64,6 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
-theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 text = "Blackjack"
 
 [node name="BPlus" type="Button" parent="HBoxContainer"]
@@ -76,8 +74,6 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
-theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 text = "Blackjack+"
 
 [node name="Quests" type="Button" parent="HBoxContainer"]
@@ -88,16 +84,14 @@ theme_override_font_sizes/font_size = 32
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
-theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 text = "Quests"
 
 [node name="Store" type="Button" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
 text = "Store"
 
 [node name="Exit" type="Button" parent="."]

@@ -52,4 +52,3 @@ static func calculate_hand_total(hand: Array) -> int:
 		total -= 10
 		aces -= 1
 	return total
-

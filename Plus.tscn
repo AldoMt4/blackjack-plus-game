@@ -1,11 +1,16 @@
-[gd_scene load_steps=7 format=3 uid="uid://vibk5tk1mp30"]
+[gd_scene load_steps=10 format=3 uid="uid://vibk5tk1mp30"]
 
 [ext_resource type="Script" uid="uid://d15ackfbk11bs" path="res://Plus.gd" id="1_plus"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
 [ext_resource type="Texture2D" uid="uid://drwvpnd3eerri" path="res://StartGameFiles/resources/BjPlus1.png" id="4_06c3w"]
+[ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="5_p5q2b"]
 [ext_resource type="Script" uid="uid://b5agm50g2eeag" path="res://betting.gd" id="5_t88pq"]
 [ext_resource type="PackedScene" uid="uid://bra4nwdqvmb1p" path="res://Card.tscn" id="6_r0x5m"]
+[ext_resource type="FontFile" uid="uid://bbke70ew5royd" path="res://StartGameFiles/Fonts/ByteBounce.ttf" id="6_t8a0h"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fdexd"]
+texture = ExtResource("4_06c3w")
 
 [node name="Plus" type="Node2D"]
 script = ExtResource("1_plus")
@@ -27,10 +32,20 @@ offset_top = -4.0
 offset_right = 1156.0
 offset_bottom = 649.0
 
-[node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(584.4346, 357.57)
-scale = Vector2(0.77026755, 0.6922461)
-texture = ExtResource("4_06c3w")
+[node name="Panel" type="Panel" parent="GameScene"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -579.0
+offset_top = -328.0
+offset_right = 579.0
+offset_bottom = 328.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_fdexd")
 
 [node name="HandTotal" type="Label" parent="GameScene"]
 layout_mode = 0
@@ -48,11 +63,14 @@ offset_bottom = 375.0
 
 [node name="Hit" type="Button" parent="GameScene"]
 layout_mode = 0
-offset_left = 441.0
-offset_top = 568.0
-offset_right = 475.0
-offset_bottom = 599.0
-text = "HIT"
+offset_left = -2.0
+offset_top = 530.0
+offset_right = 224.0
+offset_bottom = 652.0
+theme = ExtResource("5_p5q2b")
+theme_override_fonts/font = ExtResource("6_t8a0h")
+theme_override_font_sizes/font_size = 51
+text = "Hit"
 
 [node name="Stand" type="Button" parent="GameScene"]
 layout_mode = 0

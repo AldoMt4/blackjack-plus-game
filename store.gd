@@ -109,4 +109,3 @@ func _on_close_pressed():
 	hide()
 	# Or go back to previous scene
 	get_tree().change_scene_to_file("res://gamemodes.tscn")
-

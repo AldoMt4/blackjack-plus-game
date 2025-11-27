@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://1gt0oma2ek3g" path="res://Game.gd" id="1_u44n3"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]
 [ext_resource type="Script" uid="uid://c52ojt7m06yww" path="res://Hand.gd" id="3_t88pq"]
-[ext_resource type="Texture2D" uid="uid://5jk2heh40i87" path="res://StartGameFiles/BG/tablePerchance.png.png" id="4_r0x5m"]
 [ext_resource type="Texture2D" uid="uid://djp5oqivcomro" path="res://StartGameFiles/BG/table1.png" id="4_r0x5m"]
 [ext_resource type="FontFile" uid="uid://bbke70ew5royd" path="res://StartGameFiles/Fonts/ByteBounce.ttf" id="5_3mrqo"]
 [ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="5_joorw"]
@@ -33,10 +32,6 @@ offset_top = -4.0
 offset_right = 1156.0
 offset_bottom = 649.0
 
-[node name="BG" type="Sprite2D" parent="GameScene"]
-position = Vector2(608.5, 328.49997)
-scale = Vector2(1.0072116, 0.90024036)
-texture = ExtResource("4_r0x5m")
 [node name="Panel" type="Panel" parent="GameScene"]
 layout_mode = 1
 anchors_preset = 8

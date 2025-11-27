@@ -12,6 +12,7 @@ dest_files=["res://.godot/imported/ByteBounce.ttf-6516e9dfb1f5ec80d3fd0078dea68a
 
 [params]
 
+Rendering=null
 antialiasing=1
 generate_mipmaps=false
 disable_embedded_bitmaps=true
@@ -24,7 +25,9 @@ hinting=1
 subpixel_positioning=4
 keep_rounding_remainders=true
 oversampling=0.0
+Fallbacks=null
 fallbacks=[]
+Compress=null
 compress=true
 preload=[]
 language_support={}
