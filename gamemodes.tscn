@@ -79,6 +79,14 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
 theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
 text = "Quests"
 
+[node name="Store" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_c5a8y")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q634a")
+theme_override_styles/hover = SubResource("StyleBoxFlat_absj3")
+text = "Store"
+
 [node name="Exit" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 8
@@ -99,4 +107,5 @@ text = "Back
 [connection signal="pressed" from="HBoxContainer/Blackjack" to="." method="_on_blackjack_pressed"]
 [connection signal="pressed" from="HBoxContainer/BPlus" to="." method="_on_bplus_pressed"]
 [connection signal="pressed" from="HBoxContainer/Quests" to="." method="_on_quests_pressed"]
+[connection signal="pressed" from="HBoxContainer/Store" to="." method="_on_store_pressed"]
 [connection signal="pressed" from="Exit" to="." method="_on_exit_pressed"]

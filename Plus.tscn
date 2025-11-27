@@ -139,6 +139,34 @@ text = "Set"
 layout_mode = 2
 text = "All In"
 
+[node name="PowerupSidebar" type="Panel" parent="GameScene"]
+layout_mode = 0
+offset_left = 876.0
+offset_top = 9.0
+offset_right = 1120.0
+offset_bottom = 658.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameScene/PowerupSidebar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="GameScene/PowerupSidebar/VBoxContainer"]
+layout_mode = 2
+text = "POWERUPS"
+horizontal_alignment = 1
+
+[node name="PowerupList" type="VBoxContainer" parent="GameScene/PowerupSidebar/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="Betting" type="Node" parent="."]
 script = ExtResource("5_t88pq")
 

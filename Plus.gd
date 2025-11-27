@@ -25,6 +25,7 @@ extends Node2D
 @onready var double_down_button = $GameScene/BetButtons/DoubleDown
 @onready var split_button = $GameScene/BetButtons/Split
 @onready var all_in_button = $GameScene/BetButtons/AllIn
+@onready var powerup_list = $GameScene/PowerupSidebar/VBoxContainer/PowerupList
 
 # GAME STATE
 var deck: Array = []
@@ -35,6 +36,8 @@ var dealer_total := 0
 var is_game_over := false
 var auto_restart_delay := 5.0
 var game_started := false
+var free_play_mode := true  # Plus mode allows free play for quests
+var extra_card_used := false  # Track if extra_card powerup has been used this game
 
 # Split handler instance
 var split_handler = SplitHandler.new()
@@ -42,17 +45,26 @@ var split_handler = SplitHandler.new()
 # Chip management
 var chip_manager: ChipManager
 
+# Powerup management
+var powerup_manager: Node = null
+
 # INITIALIZATION
 func _ready():
 	# Initialize chip manager
 	var chip_scene = preload("res://Chip.tscn")
 	chip_manager = ChipManager.new(chip_container, chip_scene)
 	
+	# Initialize powerup manager
+	_initialize_powerup_manager()
+	
 	_connect_signals()
 	initialize_game()
 	# Connect betting system to QuestManager
 	if QuestManager:
 		QuestManager.betting_system = betting
+	
+	# Populate powerup sidebar
+	_update_powerup_sidebar()
 
 func _connect_signals():
 	# Game action buttons
@@ -96,6 +108,7 @@ func initialize_game():
 	dealer_total = 0
 	is_game_over = false
 	game_started = false
+	extra_card_used = false  # Reset extra card usage
 	
 	split_handler.reset()
 	
@@ -113,7 +126,15 @@ func draw_card() -> Dictionary:
 func _place_bet(amount: int):
 	print("=== PLACING BET ===")
 	print("Betting: $", amount, " | Current balance: $", betting.get_balance())
-	if betting.place_bet(amount):
+	# In free play mode, allow betting even without balance
+	if free_play_mode:
+		# In free play, just track the bet visually without deducting balance
+		betting.current_bet += amount
+		betting.bet_placed.emit(amount)
+		print("Bet placed (free play mode)! New balance: $", betting.get_balance())
+		chip_manager.spawn_chip(amount)
+		update_ui()
+	elif betting.place_bet(amount):
 		print("Bet placed successfully! New balance: $", betting.get_balance())
 		# Check balance for comeback quest
 		if QuestManager:
@@ -126,11 +147,20 @@ func _place_bet(amount: int):
 
 func _on_all_in_pressed():
 	var remaining_balance = betting.get_balance()
-	if remaining_balance > 0:
+	# In free play mode, use a default bet amount if balance is 0
+	if free_play_mode and remaining_balance <= 0:
+		remaining_balance = 25  # Default bet for free play
+	if remaining_balance > 0 or free_play_mode:
 		print("=== ALL IN! ===")
 		print("Betting entire balance: $", remaining_balance)
 		# Place the bet directly
-		if betting.place_bet(remaining_balance):
+		if free_play_mode:
+			betting.current_bet += remaining_balance
+			betting.bet_placed.emit(remaining_balance)
+			print("All-in bet placed (free play mode)! New balance: $", betting.get_balance())
+			chip_manager.spawn_chips_for_amount(remaining_balance)
+			update_ui()
+		elif betting.place_bet(remaining_balance):
 			print("All-in bet placed successfully! New balance: $", betting.get_balance())
 			# Check balance for comeback quest
 			if QuestManager:
@@ -146,7 +176,12 @@ func _on_all_in_pressed():
 		result_label.text = "No balance available!"
 
 func _clear_bet():
-	betting.clear_bet()
+	if free_play_mode:
+		# In free play mode, just reset the bet without refunding
+		betting.current_bet = 0
+		betting.bet_cleared.emit()
+	else:
+		betting.clear_bet()
 	game_started = false
 	_set_game_buttons_enabled(false)
 	result_label.text = "Place your bet and press Set Bet to start"
@@ -155,7 +190,14 @@ func _clear_bet():
 	chip_manager.clear_chips()
 
 func _on_set_bet_pressed():
-	if betting.get_current_bet() > 0:
+	# In free play mode, allow starting with 0 bet or set a minimum
+	var current_bet = betting.get_current_bet()
+	if free_play_mode and current_bet == 0:
+		# Set a default bet for free play mode
+		current_bet = 5
+		betting.place_bet(current_bet)
+	
+	if current_bet > 0:
 		print("=== GAME STARTING ===")
 		print("Final bet: $", betting.get_current_bet(), " | Balance: $", betting.get_balance())
 		game_started = true
@@ -194,6 +236,10 @@ func deal_initial_cards():
 		if QuestManager:
 			QuestManager.on_blackjack(player_hand)
 	
+	# Show dealer card if peek_dealer is active
+	if _is_powerup_active("peek_dealer") and dealer_hand.size() >= 2:
+		result_label.text = "Peek: Dealer has " + dealer_hand[1]["value"] + dealer_hand[1]["suit"]
+	
 	update_special_buttons()
 	render_cards()
 
@@ -210,7 +256,12 @@ func render_cards():
 			deck_node.call("show_hand_from_game", split_handler.player_hands[1], Vector2(460, 480), 60.0)
 		else:
 			deck_node.call("show_hand_from_game", player_hand, Vector2(260, 480), 60.0)
-		var face_down: Array = [] if is_game_over else [1]
+		# Check if peek_dealer powerup is active
+		var face_down: Array = []
+		if not is_game_over:
+			# If peek_dealer is active, show all cards
+			if not _is_powerup_active("peek_dealer"):
+				face_down = [1]
 		deck_node.call("show_hand_from_game", dealer_hand, Vector2(260, 240), 60.0, face_down)
 
 func _clear_card_sprites():
@@ -231,6 +282,18 @@ func _on_hit_button_pressed():
 func _handle_normal_hit():
 	print("=== PLAYER HITS ===")
 	var new_card = draw_card()
+	
+	# Apply lucky_card powerup effect (slight bias toward better cards)
+	if _is_powerup_active("lucky_card"):
+		# If we get a low card (2-6), there's a chance to redraw
+		var card_value = new_card["value"]
+		if card_value in ["2", "3", "4", "5", "6"] and randf() < 0.3:
+			# 30% chance to get a better card
+			deck.append(new_card)  # Put card back
+			BlackjackUtils.shuffle_deck(deck)
+			new_card = draw_card()
+			print("Lucky Card effect: Redrew card!")
+	
 	player_hand.append(new_card)
 	player_total = BlackjackUtils.calculate_hand_total(player_hand)
 	print("Player draws: ", new_card["value"] + new_card["suit"])
@@ -240,12 +303,26 @@ func _handle_normal_hit():
 	render_cards()
 	
 	if player_total > 21:
-		print("*** PLAYER BUSTS! *** Total: ", player_total)
-		betting.forfeit_bet()
-		is_game_over = true
-		update_ui()
-		render_cards()
-		game_over("You bust! Dealer wins!")
+		# Check if extra_card powerup can save us
+		if _is_powerup_active("extra_card") and not extra_card_used:
+			extra_card_used = true
+			# Remove the last card that caused the bust
+			var bust_card = player_hand.pop_back()
+			deck.append(bust_card)  # Put it back in deck
+			player_total = BlackjackUtils.calculate_hand_total(player_hand)
+			result_label.text = "Extra Card saved you! (One-time use) - Card removed"
+			print("Extra Card powerup prevented bust! Removed: ", bust_card["value"] + bust_card["suit"])
+			powerup_manager.deactivate_powerup("extra_card")
+			_update_powerup_sidebar()
+			update_ui()
+			render_cards()
+		else:
+			print("*** PLAYER BUSTS! *** Total: ", player_total)
+			betting.forfeit_bet()
+			is_game_over = true
+			update_ui()
+			render_cards()
+			game_over("You bust! Dealer wins!")
 	elif player_total == 21:
 		print("Player has 21 - automatically standing")
 		_on_stand_button_pressed()
@@ -320,7 +397,18 @@ func _on_double_down_pressed():
 		var original_bet = betting.get_current_bet()
 		print("=== PLAYER DOUBLES DOWN ===")
 		print("Original bet: $", original_bet, " | Doubling to: $", original_bet * 2)
-		if betting.place_bet(original_bet):
+		if free_play_mode:
+			betting.current_bet += original_bet
+			betting.bet_placed.emit(original_bet)
+			var double_card = draw_card()
+			player_hand.append(double_card)
+			player_total = BlackjackUtils.calculate_hand_total(player_hand)
+			print("Player draws: ", double_card["value"] + double_card["suit"])
+			print("Player total: ", player_total)
+			update_ui()
+			render_cards()
+			_on_stand_button_pressed()
+		elif betting.place_bet(original_bet):
 			var double_card = draw_card()
 			player_hand.append(double_card)
 			player_total = BlackjackUtils.calculate_hand_total(player_hand)
@@ -338,7 +426,11 @@ func _on_split_pressed():
 	if betting.get_current_bet() > 0 and player_hand.size() == 2 and game_started and not split_handler.is_split:
 		if player_hand[0]["value"] == player_hand[1]["value"]:
 			var original_bet = betting.get_current_bet()
-			if betting.place_bet(original_bet):
+			if free_play_mode:
+				betting.current_bet += original_bet
+				betting.bet_placed.emit(original_bet)
+				_initialize_split(original_bet)
+			elif betting.place_bet(original_bet):
 				_initialize_split(original_bet)
 			else:
 				result_label.text = "Not enough balance to split!"
@@ -443,6 +535,16 @@ func determine_winner():
 	var player_won = false
 	var bet_amount = betting.get_current_bet()
 	
+	# Check for insurance powerup if dealer has blackjack
+	if _is_powerup_active("insurance"):
+		if dealer_total == 21 and dealer_hand.size() == 2:
+			# Insurance pays out even if player loses
+			var insurance_payout = int(bet_amount * 0.5)
+			betting.player_balance += insurance_payout
+			betting.balance_changed.emit(betting.player_balance)
+			betting.save_balance()
+			result_label.text = "Insurance paid out: $" + str(insurance_payout)
+	
 	if split_handler.is_split:
 		result = WinnerCalculator.determine_split_winner(split_handler, dealer_hand, betting)
 		# Check if any hand won for split - check message for "Won" or "busts"
@@ -462,6 +564,21 @@ func determine_winner():
 	
 	dealer_total = result["dealer_total"]
 	
+	# Apply double_reward powerup if player won
+	var double_reward_was_active = _is_powerup_active("double_reward")
+	var final_message = result["message"]
+	if player_won and double_reward_was_active:
+		var original_balance = betting.get_balance()
+		# Double the winnings by adding the bet amount again
+		betting.player_balance += bet_amount
+		betting.balance_changed.emit(betting.player_balance)
+		betting.save_balance()
+		print("Double Reward: Added extra $", bet_amount, " to winnings!")
+		final_message = result["message"] + " (Double Reward: +$" + str(bet_amount) + ")"
+		# Deactivate after use
+		powerup_manager.deactivate_powerup("double_reward")
+		_update_powerup_sidebar()
+	
 	# Update quest progress
 	if QuestManager:
 		if player_won:
@@ -469,7 +586,7 @@ func determine_winner():
 		else:
 			QuestManager.on_game_lost()
 	
-	game_over(result["message"])
+	game_over(final_message)
 
 func game_over(message):
 	print("=== GAME OVER ===")
@@ -487,7 +604,8 @@ func game_over(message):
 	discard_all_cards()
 	if auto_restart_delay > 0:
 		await get_tree().create_timer(auto_restart_delay - 4.0).timeout
-		if betting.get_balance() > 0:
+		# In free play mode, always allow restart
+		if free_play_mode or betting.get_balance() > 0:
 			start_new_round()
 		else:
 			result_label.text = "Out of funds - go to menu"
@@ -525,3 +643,125 @@ func _on_bet_placed(amount):
 func _on_bet_cleared():
 	bet_label.text = "Bet: $0"
 
+# POWERUP MANAGEMENT
+func _initialize_powerup_manager():
+	# Try to get PowerupManager from autoload or create instance
+	powerup_manager = get_node_or_null("/root/PowerupManager")
+	if not powerup_manager:
+		var PowerupManagerScript = load("res://powerup_manager.gd")
+		powerup_manager = PowerupManagerScript.new()
+		add_child(powerup_manager)
+
+func _update_powerup_sidebar():
+	if not powerup_manager or not powerup_list:
+		return
+	
+	# Clear existing items
+	for child in powerup_list.get_children():
+		child.queue_free()
+	
+	# Show owned powerups
+	var owned_powerups = powerup_manager.get_owned_powerups()
+	if owned_powerups.is_empty():
+		var empty_label = Label.new()
+		empty_label.text = "No powerups owned"
+		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		powerup_list.add_child(empty_label)
+	else:
+		for powerup in owned_powerups:
+			var powerup_item = _create_powerup_sidebar_item(powerup)
+			powerup_list.add_child(powerup_item)
+
+func _create_powerup_sidebar_item(powerup) -> Control:
+	var container = VBoxContainer.new()
+	container.custom_minimum_size = Vector2(0, 80)
+	
+	var name_label = Label.new()
+	name_label.text = powerup.name
+	name_label.add_theme_font_size_override("font_size", 14)
+	container.add_child(name_label)
+	
+	var desc_label = Label.new()
+	desc_label.text = powerup.description
+	desc_label.add_theme_font_size_override("font_size", 10)
+	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	container.add_child(desc_label)
+	
+	# Status and button container
+	var status_container = HBoxContainer.new()
+	
+	var status_label = Label.new()
+	if powerup.active:
+		status_label.text = "ACTIVE"
+		status_label.modulate = Color.GREEN
+	else:
+		status_label.text = "Inactive"
+		status_label.modulate = Color.GRAY
+	status_label.add_theme_font_size_override("font_size", 10)
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_container.add_child(status_label)
+	
+	# Activation/Deactivation button
+	var action_button = Button.new()
+	if powerup.active:
+		action_button.text = "Deactivate"
+		action_button.pressed.connect(func(): _on_powerup_deactivate(powerup.id))
+	else:
+		action_button.text = "Activate"
+		action_button.pressed.connect(func(): _on_powerup_activate(powerup.id))
+	action_button.custom_minimum_size = Vector2(80, 0)
+	status_container.add_child(action_button)
+	
+	container.add_child(status_container)
+	
+	return container
+
+func _on_powerup_activate(powerup_id: String):
+	if not powerup_manager:
+		return
+	
+	if powerup_manager.activate_powerup(powerup_id):
+		print("Powerup activated: ", powerup_id)
+		_apply_powerup_effect(powerup_id)
+		_update_powerup_sidebar()
+	else:
+		print("Failed to activate powerup: ", powerup_id)
+
+func _on_powerup_deactivate(powerup_id: String):
+	if not powerup_manager:
+		return
+	
+	if powerup_manager.deactivate_powerup(powerup_id):
+		print("Powerup deactivated: ", powerup_id)
+		_remove_powerup_effect(powerup_id)
+		_update_powerup_sidebar()
+	else:
+		print("Failed to deactivate powerup: ", powerup_id)
+
+func _apply_powerup_effect(powerup_id: String):
+	match powerup_id:
+		"peek_dealer":
+			# Show dealer's hidden card if game has started
+			if game_started and dealer_hand.size() >= 2:
+				result_label.text = "Peek Dealer: " + dealer_hand[1]["value"] + dealer_hand[1]["suit"]
+		"lucky_card":
+			result_label.text = "Lucky Card activated - better cards incoming!"
+		"double_reward":
+			result_label.text = "Double Reward activated - next win will be doubled!"
+		"insurance":
+			result_label.text = "Insurance activated - protected from dealer blackjack!"
+		"extra_card":
+			result_label.text = "Extra Card activated - can draw one extra card!"
+
+func _remove_powerup_effect(powerup_id: String):
+	# Remove any visual effects when deactivating
+	if powerup_id == "peek_dealer":
+		# Re-render cards to hide dealer card again
+		render_cards()
+	pass
+
+func _is_powerup_active(powerup_id: String) -> bool:
+	if not powerup_manager:
+		return false
+	var powerup = powerup_manager.get_powerup_by_id(powerup_id)
+	return powerup != null and powerup.owned and powerup.active
