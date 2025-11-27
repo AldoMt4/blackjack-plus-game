@@ -1,10 +1,11 @@
-[gd_scene load_steps=14 format=3 uid="uid://4wp52pwf722j"]
+[gd_scene load_steps=15 format=3 uid="uid://4wp52pwf722j"]
 
 [ext_resource type="Script" uid="uid://mtg0kgmex2cj" path="res://MainMenu.gd" id="1_h7a2f"]
 [ext_resource type="Texture2D" uid="uid://y2vbvvyjab3u" path="res://StartGameFiles/resources/eyestetix-studio-m0EzHtexapU-unsplash.jpg" id="2_qoqlk"]
 [ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="3_cqjrg"]
 [ext_resource type="FontFile" uid="uid://dek8g2qlt6n02" path="res://StartGameFiles/Fonts/Bonello-Regular.otf" id="3_iwfq2"]
 [ext_resource type="Script" uid="uid://cta26frk6y6i6" path="res://audio_control.gd" id="4_7r1g0"]
+[ext_resource type="FontFile" uid="uid://bbke70ew5royd" path="res://StartGameFiles/Fonts/ByteBounce.ttf" id="4_e2xy7"]
 [ext_resource type="Script" uid="uid://dxinuxn4c0lih" path="res://fullscreen.gd" id="5_cqjrg"]
 [ext_resource type="AudioStream" uid="uid://bnjqu5xbdyc33" path="res://StartGameFiles/resources/05 Sm64ds Luigi's Casino.mp3" id="6_e2xy7"]
 
@@ -65,35 +66,35 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -206.0
+offset_left = -220.0
+offset_top = -47.0
 offset_right = 206.0
-offset_bottom = 257.0
+offset_bottom = 306.0
 grow_horizontal = 2
 
 [node name="start" type="Button" parent="Main buttons"]
 layout_mode = 2
 size_flags_vertical = 3
 theme = ExtResource("3_cqjrg")
-theme_override_fonts/font = SubResource("FontVariation_0tb1q")
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
+theme_override_fonts/font = ExtResource("4_e2xy7")
+theme_override_font_sizes/font_size = 60
 text = "Start Game
 "
 
 [node name="options" type="Button" parent="Main buttons"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_fonts/font = SubResource("FontVariation_0tb1q")
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
+theme = ExtResource("3_cqjrg")
+theme_override_fonts/font = ExtResource("4_e2xy7")
+theme_override_font_sizes/font_size = 60
 text = "Options"
 
 [node name="exit" type="Button" parent="Main buttons"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_fonts/font = SubResource("FontVariation_0tb1q")
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_7mewq")
+theme = ExtResource("3_cqjrg")
+theme_override_fonts/font = ExtResource("4_e2xy7")
+theme_override_font_sizes/font_size = 60
 text = "Exit"
 
 [node name="Label" type="Label" parent="."]
@@ -111,8 +112,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
-theme_override_fonts/font = ExtResource("3_iwfq2")
-theme_override_font_sizes/font_size = 120
+theme_override_fonts/font = ExtResource("4_e2xy7")
+theme_override_font_sizes/font_size = 150
 text = "Blackjack +"
 horizontal_alignment = 1
 vertical_alignment = 1

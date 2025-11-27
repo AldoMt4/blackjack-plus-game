@@ -1,7 +1,8 @@
-[gd_scene load_steps=6 format=3 uid="uid://b4jbke0fw3ueu"]
+[gd_scene load_steps=7 format=3 uid="uid://b4jbke0fw3ueu"]
 
 [ext_resource type="Script" uid="uid://cw2yms26h4l17" path="res://quests.gd" id="1_quests"]
 [ext_resource type="Texture2D" uid="uid://dxiy20pp5chwe" path="res://StartGameFiles/BG/quests.jpg" id="2_bg"]
+[ext_resource type="Theme" uid="uid://dehdtxsf3f1bd" path="res://StartGameFiles/resources/buttonsss.tres" id="3_xkp6d"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bg"]
 texture = ExtResource("2_bg")
@@ -164,5 +165,5 @@ offset_right = 75.0
 offset_bottom = 265.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme = ExtResource("3_xkp6d")
 text = "Back"
