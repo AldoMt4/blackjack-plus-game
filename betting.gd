@@ -41,7 +41,7 @@ func forfeit_bet() -> void:
 
 func payout(multiplier: float) -> void:
 	var winnings = int(current_bet * multiplier)
-	player_balance += winnings + current_bet  # Return bet + winnings
+	player_balance += winnings #+ current_bet  # Return bet + winnings
 	current_bet = 0
 	balance_changed.emit(player_balance)
 	save_balance()
