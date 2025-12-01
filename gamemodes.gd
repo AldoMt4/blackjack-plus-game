@@ -1,3 +1,4 @@
+#gamemodes.gd(*)
 extends Control
 
 

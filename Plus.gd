@@ -25,7 +25,7 @@ extends Node2D
 @onready var double_down_button = $GameScene/BetButtons/DoubleDown
 @onready var split_button = $GameScene/BetButtons/Split
 @onready var all_in_button = $GameScene/BetButtons/AllIn
-@onready var powerup_list = $GameScene/PowerupSidebar/VBoxContainer/PowerupList
+@onready var powerup_list = $GameScene/PowerupSidebar/powerup/PowerupList
 
 # GAME STATE
 var deck: Array = []
@@ -123,6 +123,21 @@ func initialize_game():
 # DECK OPERATIONS
 func draw_card() -> Dictionary:
 	return BlackjackUtils.draw_card(deck)
+	
+func _draw_player_card() -> Dictionary:
+	var card := draw_card()
+
+	# Lucky Card effect – slight bias toward better cards
+	if _is_powerup_active("lucky_card"):
+		var value_str: String = card["value"]
+		if value_str in ["2", "3", "4", "5", "6"] and randf() < 0.3:
+			# 30% chance to redraw if low card
+			deck.append(card)  # put card back
+			BlackjackUtils.shuffle_deck(deck)
+			card = draw_card()
+			print("Lucky Card effect: Redrew card!")
+
+	return card
 
 # BETTING
 func _place_bet(amount: int):
@@ -226,9 +241,9 @@ func deal_initial_cards():
 	player_hand.clear()
 	dealer_hand.clear()
 	print("=== DEALING INITIAL CARDS ===")
-	var player_card1 = draw_card()
+	var player_card1 = _draw_player_card()
 	var dealer_card1 = draw_card()
-	var player_card2 = draw_card()
+	var player_card2 = _draw_player_card()
 	var dealer_card2 = draw_card()
 	player_hand.append(player_card1)
 	dealer_hand.append(dealer_card1)
@@ -300,37 +315,32 @@ func _on_hit_button_pressed():
 
 func _handle_normal_hit():
 	print("=== PLAYER HITS ===")
-	var new_card = draw_card()
 	
-	# Apply lucky_card powerup effect (slight bias toward better cards)
-	if _is_powerup_active("lucky_card"):
-		# If we get a low card (2-6), there's a chance to redraw
-		var card_value = new_card["value"]
-		if card_value in ["2", "3", "4", "5", "6"] and randf() < 0.3:
-			# 30% chance to get a better card
-			deck.append(new_card)  # Put card back
-			BlackjackUtils.shuffle_deck(deck)
-			new_card = draw_card()
-			print("Lucky Card effect: Redrew card!")
+	# NEW: draw card using helper (this includes Lucky Card effect now)
+	var new_card = _draw_player_card()
 	
 	player_hand.append(new_card)
 	player_total = BlackjackUtils.calculate_hand_total(player_hand)
 	print("Player draws: ", new_card["value"] + new_card["suit"])
 	print("Player total: ", player_total)
+	
 	update_special_buttons()
 	update_ui()
 	render_cards()
 	
+	# Bust handling (unchanged)
 	if player_total > 21:
-		# Check if extra_card powerup can save us
+		# Check if Extra Card powerup can save player
 		if _is_powerup_active("extra_card") and not extra_card_used:
 			extra_card_used = true
-			# Remove the last card that caused the bust
+			
 			var bust_card = player_hand.pop_back()
-			deck.append(bust_card)  # Put it back in deck
+			deck.append(bust_card)  # Put back into deck
+			
 			player_total = BlackjackUtils.calculate_hand_total(player_hand)
 			result_label.text = "Extra Card saved you! (One-time use) - Card removed"
 			print("Extra Card powerup prevented bust! Removed: ", bust_card["value"] + bust_card["suit"])
+			
 			powerup_manager.deactivate_powerup("extra_card")
 			_update_powerup_sidebar()
 			update_ui()
@@ -342,6 +352,7 @@ func _handle_normal_hit():
 			update_ui()
 			render_cards()
 			game_over("You bust! Dealer wins!")
+	
 	elif player_total == 21:
 		print("Player has 21 - automatically standing")
 		_on_stand_button_pressed()
@@ -352,8 +363,11 @@ func _handle_split_hit():
 		return
 	
 	print("=== PLAYER HITS (Hand " + str(split_handler.active_hand_index + 1) + ") ===")
-	var new_card = draw_card()
+	
+	# Use shared draw helper so Lucky Card works on split hands too
+	var new_card = _draw_player_card()
 	split_handler.add_card_to_active_hand(new_card)
+	
 	var hand_total = split_handler.get_hand_total(split_handler.active_hand_index)
 	print("Hand " + str(split_handler.active_hand_index + 1) + " draws: ", new_card["value"] + new_card["suit"])
 	print("Hand " + str(split_handler.active_hand_index + 1) + " total: ", hand_total)
@@ -416,28 +430,42 @@ func _on_double_down_pressed():
 		var original_bet = betting.get_current_bet()
 		print("=== PLAYER DOUBLES DOWN ===")
 		print("Original bet: $", original_bet, " | Doubling to: $", original_bet * 2)
+
+		# FREE PLAY MODE
 		if free_play_mode:
 			betting.current_bet += original_bet
 			betting.bet_placed.emit(original_bet)
-			var double_card = draw_card()
+
+			# NEW — uses Lucky Card logic
+			var double_card = _draw_player_card()
 			player_hand.append(double_card)
+
 			player_total = BlackjackUtils.calculate_hand_total(player_hand)
 			print("Player draws: ", double_card["value"] + double_card["suit"])
 			print("Player total: ", player_total)
+
 			update_ui()
 			render_cards()
 			_on_stand_button_pressed()
+
+		# NORMAL MODE
 		elif betting.place_bet(original_bet):
-			var double_card = draw_card()
+
+			# NEW — also uses Lucky Card logic
+			var double_card = _draw_player_card()
 			player_hand.append(double_card)
+
 			player_total = BlackjackUtils.calculate_hand_total(player_hand)
 			print("Player draws: ", double_card["value"] + double_card["suit"])
 			print("Player total: ", player_total)
+
 			update_ui()
 			render_cards()
 			_on_stand_button_pressed()
+
 		else:
 			result_label.text = "Not enough balance to double down!"
+
 	else:
 		result_label.text = "Can only double down on first two cards!"
 
@@ -482,7 +510,11 @@ func _get_card_blackjack_value(card: Dictionary) -> int:
 func _initialize_split(original_bet: int):
 	var card1 = player_hand[0]
 	var card2 = player_hand[1]
-	var cards_info = split_handler.initialize_split(card1, card2, original_bet, Callable(self, "draw_card"))
+	var cards_info = split_handler.initialize_split(
+		card1,
+		card2,
+		original_bet,
+		Callable(self, "_draw_player_card"))
 	
 	print("=== PLAYER SPLITS ===")
 	print("Hand 1: ", card1["value"] + card1["suit"], " + ", cards_info["hand1_card"]["value"] + cards_info["hand1_card"]["suit"])
@@ -593,6 +625,11 @@ func determine_winner():
 			var insurance_payout = int(bet_amount * 0.5)
 			betting.add_money(insurance_payout)
 			result_label.text = "Insurance paid out: $" + str(insurance_payout)
+			
+			# Deactivate after one use
+			if powerup_manager:
+				powerup_manager.deactivate_powerup("insurance")
+				_update_powerup_sidebar()
 	
 	if split_handler.is_split:
 		result = WinnerCalculator.determine_split_winner(split_handler, dealer_hand, betting)
@@ -693,32 +730,44 @@ func _on_bet_cleared():
 
 # POWERUP MANAGEMENT
 func _initialize_powerup_manager():
-	# Try to get PowerupManager from autoload or create instance
 	powerup_manager = get_node_or_null("/root/PowerupManager")
 	if not powerup_manager:
-		var PowerupManagerScript = load("res://powerup_manager.gd")
-		powerup_manager = PowerupManagerScript.new()
-		add_child(powerup_manager)
+		print("DEBUG Plus: PowerupManager not found at /root/PowerupManager")
+
 
 func _update_powerup_sidebar():
+	if not powerup_manager:
+		print("DEBUG Plus: powerup_manager is null")
+	if not powerup_list:
+		print("DEBUG Plus: powerup_list is null")
 	if not powerup_manager or not powerup_list:
 		return
-	
+	if not powerup_manager or not powerup_list:
+		print("DEBUG Plus: missing powerup_manager or powerup_list")
+		return
+
+	# DEBUG: see what manager knows
+	print("DEBUG Plus: updating sidebar")
+	print("DEBUG Plus: all_powerups size =", powerup_manager.all_powerups.size())
+
 	# Clear existing items
 	for child in powerup_list.get_children():
 		child.queue_free()
-	
-	# Show owned powerups
-	var owned_powerups = powerup_manager.get_owned_powerups()
-	if owned_powerups.is_empty():
+
+	var owned_any := false
+
+	for powerup in powerup_manager.all_powerups:
+		print("DEBUG Plus: powerup", powerup.id, "owned:", powerup.owned, "active:", powerup.active)
+		if powerup.owned:
+			owned_any = true
+			var item := _create_powerup_sidebar_item(powerup)
+			powerup_list.add_child(item)
+
+	if not owned_any:
 		var empty_label = Label.new()
 		empty_label.text = "No powerups owned"
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		powerup_list.add_child(empty_label)
-	else:
-		for powerup in owned_powerups:
-			var powerup_item = _create_powerup_sidebar_item(powerup)
-			powerup_list.add_child(powerup_item)
 
 func _create_powerup_sidebar_item(powerup) -> Control:
 	var container = VBoxContainer.new()
@@ -751,12 +800,19 @@ func _create_powerup_sidebar_item(powerup) -> Control:
 	
 	# Activation/Deactivation button
 	var action_button = Button.new()
-	if powerup.active:
-		action_button.text = "Deactivate"
-		action_button.pressed.connect(func(): _on_powerup_deactivate(powerup.id))
+
+	# Lucky Card is passive - no button needed
+	if powerup.id == "lucky_card":
+		action_button.text = "Passive"
+		action_button.disabled = true
 	else:
-		action_button.text = "Activate"
-		action_button.pressed.connect(func(): _on_powerup_activate(powerup.id))
+		if powerup.active:
+			action_button.text = "Deactivate"
+			action_button.pressed.connect(func(): _on_powerup_deactivate(powerup.id))
+		else:
+			action_button.text = "Activate"
+			action_button.pressed.connect(func(): _on_powerup_activate(powerup.id))
+
 	action_button.custom_minimum_size = Vector2(80, 0)
 	status_container.add_child(action_button)
 	

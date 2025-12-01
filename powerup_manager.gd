@@ -156,3 +156,21 @@ func _load_powerups():
 				powerup.active = config.get_value("powerups", powerup.id + "_active", false)
 				if powerup.active:
 					active_powerups.append(powerup)
+
+func is_powerup_owned(powerup_id: String) -> bool:
+	var p = get_powerup_by_id(powerup_id)
+	return p != null and p.owned
+
+
+func is_powerup_active(powerup_id: String) -> bool:
+	var p = get_powerup_by_id(powerup_id)
+	return p != null and p.active
+
+
+func consume_powerup(powerup_id: String) -> void:
+	var p = get_powerup_by_id(powerup_id)
+	if p and p.active:
+		p.active = false
+		active_powerups.erase(p)
+		_save_powerups()
+		print("Consumed powerup: ", p.name)

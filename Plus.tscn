@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://vibk5tk1mp30"]
+[gd_scene load_steps=10 format=3 uid="uid://bq8yagxem5i5"]
 
 [ext_resource type="Script" uid="uid://d15ackfbk11bs" path="res://Plus.gd" id="1_plus"]
 [ext_resource type="Script" uid="uid://ywtxvuvfy8dy" path="res://Deck.gd" id="2_sb48q"]

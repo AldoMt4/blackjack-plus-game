@@ -12,12 +12,13 @@ config_version=5
 
 config/name="BlackJack +"
 run/main_scene="uid://4wp52pwf722j"
-config/features=PackedStringArray("4.4", "GL Compatibility")
+config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="uid://8jgtc7jvolph"
 
 [autoload]
 
 QuestManager="*res://quest_manager.gd"
+PowerupManager="*res://powerup_manager.gd"
 
 [display]
 

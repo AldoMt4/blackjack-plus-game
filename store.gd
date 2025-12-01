@@ -8,26 +8,25 @@ var powerup_manager: Node = null
 var betting_system: Node = null
 
 func _ready():
-	# Get PowerupManager from autoload or find it
-	powerup_manager = get_node_or_null("/root/PowerupManager")
-	if not powerup_manager:
-		# If not autoload, create instance
-		var PowerupManagerScript = load("res://powerup_manager.gd")
-		powerup_manager = PowerupManagerScript.new()
-		add_child(powerup_manager)
-	
-	# Get betting system - create instance if needed
-	betting_system = get_node_or_null("/root/Betting")
-	if not betting_system:
-		# Create betting system instance
-		var BettingScript = load("res://betting.gd")
-		betting_system = BettingScript.new()
-		add_child(betting_system)
-	
-	# Connect to balance changes
+	# Get PowerupManager from autoload
+	powerup_manager = get_node("/root/PowerupManager")
+
+	# 1) Try to get shared betting system from QuestManager (when game scene is active)
+	var qm = get_node_or_null("/root/QuestManager")
+	if qm and qm.betting_system:
+		betting_system = qm.betting_system
+	else:
+		# 2) Fallback: use or create a local Betting instance (like your old code)
+		betting_system = get_node_or_null("/root/Betting")
+		if not betting_system:
+			var BettingScript = load("res://betting.gd")
+			betting_system = BettingScript.new()
+			add_child(betting_system)
+
+	# Connect to balance changes if possible
 	if betting_system and betting_system.has_signal("balance_changed"):
 		betting_system.balance_changed.connect(_on_balance_changed)
-	
+
 	close_button.pressed.connect(_on_close_pressed)
 	_update_ui()
 	_populate_powerups()
@@ -99,6 +98,11 @@ func _on_purchase_pressed(powerup_id: String):
 		return
 	
 	if powerup_manager.purchase_powerup(powerup_id, betting_system):
+		# Auto-activate one-use powerups (optional but very player-friendly)
+		match powerup_id:
+			"double_reward", "insurance", "peek_dealer", "extra_card":
+				powerup_manager.activate_powerup(powerup_id)
+		
 		_update_ui()
 		_populate_powerups()
 
@@ -107,5 +111,10 @@ func _on_balance_changed(new_balance: int):
 
 func _on_close_pressed():
 	hide()
-	# Or go back to previous scene
+	
+	# Try refreshing Plus.gd's sidebar when returning
+	var plus_scene = get_tree().get_current_scene()
+	if plus_scene and plus_scene.has_method("_update_powerup_sidebar"):
+		plus_scene._update_powerup_sidebar()
+
 	get_tree().change_scene_to_file("res://gamemodes.tscn")

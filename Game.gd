@@ -7,6 +7,8 @@ extends Node2D
 @onready var chip_container: Node2D = $ChipContainer  # Container for bet chips
 
 # UI References
+var extra_card_used_this_round := false
+var reveal_dealer_card_this_round := false  # we’ll use this for Peek Dealer later
 @onready var player_label = $GameScene/HandTotal
 @onready var dealer_label = $GameScene/DealerTotal
 @onready var result_label = $GameScene/ResultLabel
@@ -96,6 +98,8 @@ func initialize_game():
 	dealer_total = 0
 	is_game_over = false
 	game_started = false
+	extra_card_used_this_round = false
+	reveal_dealer_card_this_round = false
 	
 	split_handler.reset()
 	
@@ -109,7 +113,19 @@ func initialize_game():
 # DECK OPERATIONS
 func draw_card() -> Dictionary:
 	return BlackjackUtils.draw_card(deck)
+	
+func _draw_player_card() -> Dictionary:
+	var card := draw_card()
 
+	# If Lucky Card is owned, try to avoid low-value cards a few times
+	if PowerupManager and PowerupManager.is_powerup_owned("lucky_card"):
+		var tries := 0
+		while _get_card_blackjack_value(card) <= 4 and tries < 3 and deck.size() > 0:
+			card = draw_card()
+			tries += 1
+		# You can tweak the <= 4 and tries for balance
+
+	return card
 # BETTING
 func _place_bet(amount: int):
 	if game_started or is_game_over:
@@ -191,6 +207,19 @@ func deal_initial_cards():
 	dealer_hand.append(dealer_card1)
 	player_hand.append(player_card2)
 	dealer_hand.append(dealer_card2)
+	
+	if PowerupManager and PowerupManager.is_powerup_active("extra_card"):
+		var extra_card = _draw_player_card()
+		player_hand.append(extra_card)
+		extra_card_used_this_round = true
+		PowerupManager.consume_powerup("extra_card")
+		print("Extra Card used - extra card: ", extra_card["value"] + extra_card["suit"])
+		
+	if PowerupManager and PowerupManager.is_powerup_active("peek_dealer"):
+		reveal_dealer_card_this_round = true
+		PowerupManager.consume_powerup("peek_dealer")
+		print("Peek Dealer used - dealer's hidden card will be shown this round")	
+		
 	print("Player gets: ", player_card1["value"] + player_card1["suit"], " and ", player_card2["value"] + player_card2["suit"])
 	print("Dealer gets: ", dealer_card1["value"] + dealer_card1["suit"], " and [HIDDEN]")
 	player_total = BlackjackUtils.calculate_hand_total(player_hand)
@@ -223,12 +252,19 @@ func render_cards():
 		deck_node.call("clear_cards")
 	
 	if deck_node.has_method("show_hand_from_game"):
+		# Player / split hands
 		if split_handler.is_split:
 			deck_node.call("show_hand_from_game", split_handler.player_hands[0], Vector2(160, 480), 60.0)
 			deck_node.call("show_hand_from_game", split_handler.player_hands[1], Vector2(460, 480), 60.0)
 		else:
 			deck_node.call("show_hand_from_game", player_hand, Vector2(260, 480), 60.0)
-		var face_down: Array = [] if is_game_over else [1]
+		
+		# Dealer hand – ALWAYS draw, just decide whether to hide the hole card
+		var face_down: Array = []
+		if not is_game_over and not reveal_dealer_card_this_round and dealer_hand.size() > 1:
+			# Hide dealer's second card during the player's turn
+			face_down = [1]
+		
 		deck_node.call("show_hand_from_game", dealer_hand, Vector2(260, 240), 60.0, face_down)
 
 func _clear_card_sprites():
@@ -259,6 +295,7 @@ func _handle_normal_hit():
 	
 	if player_total > 21:
 		print("*** PLAYER BUSTS! *** Total: ", player_total)
+		reveal_dealer_card_this_round = true    # 🔹 flip dealer on bust
 		betting.forfeit_bet()
 		is_game_over = true
 		update_ui()
@@ -307,6 +344,11 @@ func _handle_normal_stand():
 	print("=== PLAYER STANDS ===")
 	print("Player final total: ", player_total)
 	_set_game_buttons_enabled(false)
+	
+	# 🔹 Reveal dealer's hand before AI plays
+	reveal_dealer_card_this_round = true
+	update_ui()
+	render_cards()
 	
 	dealer_total = BlackjackUtils.calculate_hand_total(dealer_hand)
 	print("Dealer reveals hand: ", dealer_hand[0]["value"] + dealer_hand[0]["suit"], " and ", dealer_hand[1]["value"] + dealer_hand[1]["suit"])
@@ -429,6 +471,11 @@ func _start_dealer_turn():
 	print("=== ALL HANDS DONE - DEALER'S TURN ===")
 	_set_game_buttons_enabled(false)
 	
+	# 🔹 Reveal dealer's hand when moving to dealer turn
+	reveal_dealer_card_this_round = true
+	update_ui()
+	render_cards()
+	
 	dealer_total = BlackjackUtils.calculate_hand_total(dealer_hand)
 	print("Dealer reveals hand: ", dealer_hand[0]["value"] + dealer_hand[0]["suit"], " and ", dealer_hand[1]["value"] + dealer_hand[1]["suit"])
 	
@@ -513,6 +560,30 @@ func determine_winner():
 				QuestManager.on_perfect_hand(player_hand, player_total)
 	
 	dealer_total = result["dealer_total"]
+	
+	# 🔹 Powerup logic
+	var dealer_has_natural_blackjack := (dealer_total == 21 and dealer_hand.size() == 2)
+	var player_has_natural_blackjack := (player_total == 21 and player_hand.size() == 2)
+	
+	# 🔸 Insurance: if you lost to a dealer natural blackjack, refund bet
+	if not player_won \
+	and PowerupManager \
+	and PowerupManager.is_powerup_active("insurance") \
+	and dealer_has_natural_blackjack \
+	and not player_has_natural_blackjack:
+		print("Insurance powerup used - refunding bet")
+		betting.add_money(bet_amount)
+		PowerupManager.consume_powerup("insurance")
+		result["message"] += " (Insurance saved your bet!)"
+	
+	# 🔸 Double Reward: on win, give extra winnings equal to bet
+	if player_won \
+	and PowerupManager \
+	and PowerupManager.is_powerup_active("double_reward"):
+		print("Double Reward powerup used - giving extra winnings")
+		betting.add_money(bet_amount)
+		PowerupManager.consume_powerup("double_reward")
+		result["message"] += " (Double Reward!)"
 	
 	# Update quest progress
 	if QuestManager:
