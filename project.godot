@@ -24,6 +24,7 @@ PowerupManager="*res://powerup_manager.gd"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="ignore"
+mouse_cursor/custom_image="uid://d24lylr1p1m67"
 
 [rendering]
 

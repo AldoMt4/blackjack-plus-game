@@ -115,4 +115,3 @@ static func _get_card_blackjack_value(card: Dictionary) -> int:
 		"10", "J", "Q", "K": return 10
 		"A": return 11  # Ace is always 11 for split purposes (can't split Aces anyway in standard rules)
 		_: return 0
-

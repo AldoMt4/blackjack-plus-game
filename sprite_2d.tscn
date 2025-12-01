@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://drjin7xvhxq65"]
+
+[ext_resource type="Texture2D" uid="uid://d24lylr1p1m67" path="res://pixel_poker_pointer_16px_1.png" id="1_mehiu"]
+[ext_resource type="Script" uid="uid://cfi0vwwx1pxaj" path="res://sprite_2d.gd" id="2_lt4yx"]
+
+[node name="Sprite2D" type="Sprite2D"]
+z_index = 4096
+texture = ExtResource("1_mehiu")
+script = ExtResource("2_lt4yx")
