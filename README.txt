@@ -192,11 +192,7 @@ Access the **Options** menu to customize your experience:
 ## 👥 Credits
 
 **Developed by the BlackJack+ Team:**
-- **Ezra Lujan** – Project Management & Documentation
-- **Rodrigo Macias** – Core Game Logic & Systems
-- **Sebastian Marquez** – UI Integration & Functionality
-- **Eric Vilchiz** – UI Design & Asset Management
-- **Aldo Mata** – Sound Design & Audio
+
 
 **Built entirely with [Godot Engine](https://godotengine.org/)**
 
